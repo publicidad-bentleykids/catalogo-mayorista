@@ -82,6 +82,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 .wa{background:#1f8f4e;color:#fff}.pdf{background:var(--sand);color:#1d1d1b}.cp{background:var(--bg);color:var(--ink);border:1px solid var(--line)!important}.x{background:none;color:var(--mut)}
 #toasts{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:35;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100% - 32px))}
 .toast{background:var(--hue2);color:#fff;padding:12px 14px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:14px}
+.sz.off{opacity:.6}.sz em.rel{color:var(--mut)}.hold{background:#fbe7c9;color:#5c3105;border-radius:8px;padding:10px 12px;font-size:14px;font-weight:600}
 footer{padding-block:28px;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
 @media(prefers-reduced-motion:no-preference){.toast{animation:in .3s ease-out}@keyframes in{from{transform:translateY(12px);opacity:0}}}
 </style>
@@ -94,14 +95,14 @@ footer{padding-block:28px;color:var(--mut);font-size:13px;border-top:1px solid v
     <button id="t-nino" aria-pressed="true">Niños</button>
     <button id="t-nina" aria-pressed="false">Niñas</button>
   </div>
-  <button class="cartbtn" id="opencart">Mi pedido · <span id="ccount">0</span></button>
+  <button class="cartbtn" id="opencart">Mi pedido · <span id="ccount">0</span><span id="ctimer"></span></button>
 </header>
 
 <section class="cover pad">
   <img id="coverimg" src="img/portada-ninos.jpg" alt="Portada navideña del catálogo">
   <div>
     <h1 id="covtitle">Catálogo Niños</h1>
-    <p>Precios mayoristas con IVA incluido. Escoge cantidades por talla, arma tu pedido y envíalo por WhatsApp a tu asesor o descárgalo en PDF.</p>
+    <p>Precios mayoristas con IVA incluido. Escoge cantidades por talla: al agregarlas quedan apartadas para ti 15 minutos. Luego envía tu pedido por WhatsApp a tu asesor o descárgalo en PDF.</p>
     <div class="facts"><div><b id="f1">0</b><span>referencias disponibles</span></div><div><b id="f2">0</b><span>con curva completa</span></div></div>
   </div>
 </section>
@@ -116,6 +117,7 @@ footer{padding-block:28px;color:var(--mut);font-size:13px;border-top:1px solid v
 <div id="drawer" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dtitle">
     <h2 id="dtitle">Mi pedido</h2>
+    <p class="hold" id="hold" hidden></p>
     <div class="lines" id="lines"></div>
     <div class="tot"><span id="tunits">0 prendas</span><span id="tvalue">$0</span></div>
     <div class="acts">
@@ -123,6 +125,7 @@ footer{padding-block:28px;color:var(--mut);font-size:13px;border-top:1px solid v
       <button class="pdf" id="pdf">Descargar pedido en PDF</button>
       <button class="cp" id="share" hidden>Compartir pedido</button>
       <button class="cp" id="copy">Copiar texto del pedido</button>
+      <button class="cp" id="nuevo" hidden>Empezar un pedido nuevo</button>
       <button class="x" id="closecart">Seguir viendo el catálogo</button>
     </div>
     <p class="note" id="dnote"></p>
@@ -131,35 +134,50 @@ footer{padding-block:28px;color:var(--mut);font-size:13px;border-top:1px solid v
 <div id="toasts" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 {
+const SB_URL='https://gnlnvbwqfjhxjqgkxjii.supabase.co';
+const SB_KEY='sb_publishable_yvN7clQj1QH9Jyl5oQtXmA_K_O0ZLpT';
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}}):null;
 fetch('data/catalogo.json',{cache:'no-store'}).then(r=>r.json()).then(boot).catch(()=>{document.getElementById('g-curva').textContent='No se pudo cargar el catálogo. Recarga la página.'});
 function boot(D){
 const P=D.productos;
 const $=id=>document.getElementById(id);
 const fmt=n=>'$'+Math.round(n).toLocaleString('es-CO');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let ses=ls.get('bk-ses',null);if(!ses){ses=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/-/g,'');ls.set('bk-ses',ses)}
 let g='nino';
-let cart={};
-try{cart=JSON.parse(localStorage.getItem('bk-cart')||'{}')}catch(e){}
+let cart=ls.get('bk-cart2',{});      // "pid|talla" -> cantidad
+let vence=ls.get('bk-vence',0);      // ms: fin de la reserva de 15 min
+let enviado=ls.get('bk-enviado',false);
 const pick={};
-const recent={};
-const save=()=>{try{localStorage.setItem('bk-cart',JSON.stringify(cart))}catch(e){}};
+let disp=null;                       // sku -> talla -> {d, libera}
 const byId=Object.fromEntries(P.map(p=>[p.id,p]));
-const inCart=(sku,t)=>Object.entries(cart).reduce((a,[k,v])=>{const [id,tt]=k.split('|');return a+(byId[id]&&byId[id].sku===sku&&tt==t?v:0)},0);
+const save=()=>{ls.set('bk-cart2',cart);ls.set('bk-vence',vence);ls.set('bk-enviado',enviado)};
+const mine=(sku,t)=>Object.entries(cart).reduce((a,[k,v])=>{const [id,tt]=k.split('|');return a+(byId[id]&&byId[id].sku===sku&&tt==t?v:0)},0);
+// unidades que este cliente todavía puede agregar
+function libre(p,t){
+  if(disp&&disp[p.sku]&&disp[p.sku][t])return disp[p.sku][t].d;
+  if(disp)return 0;
+  return Math.max(0,p.tallas[t]-mine(p.sku,t));
+}
+const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
 function card(p){
-  const ts=Object.entries(p.tallas);
-  const sold=recent[p.sku];
+  const ts=Object.keys(p.tallas);
   return `<article class="card" id="c-${p.id}">
   <img src="${esc(p.img)}" alt="${esc(p.nombre+' '+p.color)}" loading="lazy">
   <div class="fi">
     <div class="top"><div><h3>${esc(p.nombre)}</h3><div class="col">${esc(p.color)}</div></div>
     <div class="price">${fmt(p.precio)}<small>mayorista c/u</small></div></div>
-    ${sold?`<span class="badge hot">${sold} pedidas hoy</span>`:p.sec==='ultimas'?'<span class="badge">Últimas unidades</span>':''}
-    <div class="sizes">${ts.map(([t,n])=>{const left=n-inCart(p.sku,t);const q=(pick[p.id]||{})[t]||0;return `<div class="sz"><b>Talla ${t}</b><em class="${left<=2?'low':''}">${left<=0?'Sin unidades':left<=5?'Quedan '+left:'Disponible'}</em>
-      <div class="step"><button data-a="-" data-p="${p.id}" data-t="${t}" aria-label="Quitar talla ${t}">−</button><span>${q}</span><button data-a="+" data-p="${p.id}" data-t="${t}" aria-label="Agregar talla ${t}" ${q>=left?'disabled':''}>+</button></div></div>`}).join('')}</div>
-    <button class="add" data-add="${p.id}" ${Object.values(pick[p.id]||{}).some(v=>v>0)?'':'disabled'}>Agregar al pedido</button>
+    ${p.sec==='ultimas'?'<span class="badge">Últimas unidades</span>':''}
+    <div class="sizes">${ts.map(t=>{const left=libre(p,t);const q=(pick[p.id]||{})[t]||0;const lib=disp?.[p.sku]?.[t]?.libera;
+      const lab=left<=0?(lib?'Apartada por otro cliente':'Sin unidades'):left<=5?'Quedan '+left:'Disponible';
+      return `<div class="sz${left<=0?' off':''}"><b>Talla ${t}</b><em class="${left<=2?'low':''}">${lab}</em>${left<=0&&lib?`<em class="rel" data-lib="${esc(lib)}"></em>`:''}
+      <div class="step"><button data-a="-" data-p="${p.id}" data-t="${t}" aria-label="Quitar talla ${t}" ${q<=0?'disabled':''}>−</button><span>${q}</span><button data-a="+" data-p="${p.id}" data-t="${t}" aria-label="Agregar talla ${t}" ${q>=left?'disabled':''}>+</button></div></div>`}).join('')}</div>
+    <button class="add" data-add="${p.id}" ${Object.values(pick[p.id]||{}).some(v=>v>0)?'':'disabled'}>Apartar y agregar al pedido</button>
   </div></article>`;
 }
 function render(){
@@ -171,7 +189,7 @@ function render(){
   $('f1').textContent=L.length;$('f2').textContent=L.filter(p=>Object.keys(p.tallas).length===7).length;
   $('g-curva').innerHTML=L.filter(p=>p.sec==='curva').map(card).join('');
   $('g-ultimas').innerHTML=L.filter(p=>p.sec==='ultimas').map(card).join('');
-  renderCart();
+  renderCart();tick();
 }
 function lines(){return Object.entries(cart).filter(([k,v])=>v>0&&byId[k.split('|')[0]]).map(([k,v])=>{const [id,t]=k.split('|');return {k,p:byId[id],t,q:v}})}
 function orderText(){
@@ -182,27 +200,67 @@ function orderText(){
 function renderCart(){
   const L=lines();const u=L.reduce((a,l)=>a+l.q,0);const v=L.reduce((a,l)=>a+l.q*l.p.precio,0);
   $('ccount').textContent=u;$('tunits').textContent=u+' prendas';$('tvalue').textContent=fmt(v);
-  $('lines').innerHTML=L.length?L.map(l=>`<div class="ln"><img src="${esc(l.p.img)}" alt=""><div><b>${esc(l.p.nombre)}</b><small>${esc(l.p.color)} · talla ${esc(l.t)} · ${l.q} x ${fmt(l.p.precio)}</small></div><button data-rm="${esc(l.k)}" aria-label="Quitar">Quitar</button></div>`).join(''):'<p class="note">Tu pedido está vacío. Escoge tallas y cantidades en el catálogo.</p>';
+  $('lines').innerHTML=L.length?L.map(l=>`<div class="ln"><img src="${esc(l.p.img)}" alt=""><div><b>${esc(l.p.nombre)}</b><small>${esc(l.p.color)} · talla ${esc(l.t)} · ${l.q} x ${fmt(l.p.precio)}</small></div>${enviado?'':`<button data-rm="${esc(l.k)}" aria-label="Quitar">Quitar</button>`}</div>`).join(''):'<p class="note">Tu pedido está vacío. Escoge tallas y cantidades en el catálogo: al agregarlas quedan apartadas para ti 15 minutos.</p>';
   $('wa').href='https://wa.me/?text='+encodeURIComponent(orderText());
-  $('wa').toggleAttribute('aria-disabled',!L.length);
+  $('hold').hidden=!L.length;
+  $('nuevo').hidden=!enviado;
+  tick();
 }
+function tick(){
+  const L=lines().length;
+  if(L&&!enviado){const r=vence-Date.now();
+    if(r<=0){toast('Pasaron 15 minutos: tus prendas se liberaron para otros clientes.');cart={};vence=0;save();refresh();return}
+    $('hold').textContent=`Te guardamos estas prendas ${mmss(r)} minutos. Envía el pedido antes de que se acabe el tiempo.`;
+    $('ctimer').textContent=' · '+mmss(r);
+  }else if(L&&enviado){$('hold').textContent='Pedido enviado. Tus prendas quedan apartadas mientras el asesor lo confirma.';$('ctimer').textContent=''}
+  else $('ctimer').textContent='';
+  for(const el of document.querySelectorAll('.rel')){const t=new Date(el.dataset.lib).getTime()-Date.now();el.textContent=t>0?'Se libera en '+mmss(t):''}
+}
+async function rpc(fn,args){if(!sb)return {error:'sin_conexion'};try{return await sb.rpc(fn,args)}catch(e){return {error:e}}}
+async function refresh(){
+  const {data,error}=await rpc('catalogo_disponible',{});
+  if(!error&&Array.isArray(data)){const m={};for(const r of data){(m[r.sku]=m[r.sku]||{})[r.talla]={d:r.disponible,libera:r.libera}}disp=m}
+  // mi reserva según el servidor
+  if(!enviado&&lines().length){const r=await rpc('catalogo_mis_reservas',{p_sesion:ses});
+    if(!r.error&&Array.isArray(r.data)){const held={};let mx=0;for(const x of r.data){held[x.sku+'|'+x.talla]=x.cantidad;mx=Math.max(mx,new Date(x.vence).getTime())}
+      let lost=false;for(const l of lines()){const k=l.p.sku+'|'+l.t;const h=held[k]||0;if(h<=0){delete cart[l.k];lost=true}else{held[k]=h}}
+      if(mx)vence=mx;if(lost)toast('Algunas prendas de tu pedido ya no estaban apartadas y se quitaron.');save()}}
+  render();
+}
+async function apartar(p){
+  const sel=Object.entries(pick[p.id]||{}).filter(([t,q])=>q>0);if(!sel.length)return;
+  if(enviado){cart={};enviado=false}
+  let ok=0;
+  for(const [t,q] of sel){
+    const r=await rpc('catalogo_reservar',{p_sesion:ses,p_sku:p.sku,p_talla:Number(t),p_cantidad:q});
+    if(r.error&&!sb){const k=p.id+'|'+t;cart[k]=(cart[k]||0)+q;ok+=q;continue}
+    if(r.data&&r.data.ok){const k=p.id+'|'+t;cart[k]=(cart[k]||0)+q;ok+=q;vence=new Date(r.data.vence).getTime()}
+    else{const d=r.data?.disponible;toast(r.data?.error==='limite'?'Llegaste al máximo de prendas apartadas a la vez. Envía tu pedido primero.':`Talla ${t}: otro cliente acaba de apartarla${d!=null?'. Quedan '+d:''}.`)}
+  }
+  if(!vence)vence=Date.now()+15*60000;
+  pick[p.id]={};save();
+  if(ok)toast(`Apartamos ${ok} ${ok===1?'prenda':'prendas'} de ${p.nombre} ${p.color} por 15 minutos.`);
+  await refresh();
+}
+async function confirmar(){if(enviado||!lines().length)return;enviado=true;save();await rpc('catalogo_confirmar',{p_sesion:ses});renderCart()}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,a');if(!b)return;
-  if(b.dataset.a){const p=byId[b.dataset.p],t=b.dataset.t;const left=p.tallas[t]-inCart(p.sku,t);pick[p.id]=pick[p.id]||{};let q=pick[p.id][t]||0;q=b.dataset.a==='+'?Math.min(left,q+1):Math.max(0,q-1);pick[p.id][t]=q;refreshCard(p)}
-  else if(b.dataset.add){const p=byId[b.dataset.add];for(const [t,q] of Object.entries(pick[p.id]||{}))if(q>0){const k=p.id+'|'+t;cart[k]=(cart[k]||0)+q}pick[p.id]={};save();render();toast('Agregado a tu pedido: '+p.nombre+' '+p.color)}
-  else if(b.dataset.rm){delete cart[b.dataset.rm];save();render()}
+  if(b.dataset.a){const p=byId[b.dataset.p],t=b.dataset.t;const left=libre(p,t);pick[p.id]=pick[p.id]||{};let q=pick[p.id][t]||0;q=b.dataset.a==='+'?Math.min(left,q+1):Math.max(0,q-1);pick[p.id][t]=q;refreshCard(p)}
+  else if(b.dataset.add){b.disabled=true;apartar(byId[b.dataset.add])}
+  else if(b.dataset.rm){const [id,t]=b.dataset.rm.split('|');delete cart[b.dataset.rm];save();rpc('catalogo_liberar',{p_sesion:ses,p_sku:byId[id].sku,p_talla:Number(t)}).then(refresh);render()}
   else if(b.id==='t-nino'||b.id==='t-nina'){g=b.id.slice(2);render();scrollTo({top:0})}
-  else if(b.id==='opencart'){$('drawer').hidden=false;renderCart()}
+  else if(b.id==='opencart'){$('drawer').hidden=false;renderCart();if(lines().length&&!enviado)rpc('catalogo_enviando',{p_sesion:ses})}
   else if(b.id==='closecart'){$('drawer').hidden=true}
-  else if(b.id==='copy'){navigator.clipboard?.writeText(orderText()).then(()=>toast('Pedido copiado. Pégalo en el chat de tu asesor.'),()=>toast('No se pudo copiar. Usa el botón de WhatsApp.'))}
-  else if(b.id==='wa'){if(!lines().length){e.preventDefault();toast('Agrega prendas antes de enviar el pedido.');return}}
+  else if(b.id==='nuevo'){cart={};vence=0;enviado=false;save();render()}
+  else if(b.id==='copy'){if(!lines().length)return;navigator.clipboard?.writeText(orderText()).then(()=>{toast('Pedido copiado. Pégalo en el chat de tu asesor.');confirmar()},()=>toast('No se pudo copiar. Usa el botón de WhatsApp.'))}
+  else if(b.id==='wa'){if(!lines().length){e.preventDefault();toast('Agrega prendas antes de enviar el pedido.');return}confirmar()}
   else if(b.id==='pdf'){makePdf()}
-  else if(b.id==='share'){if(!lines().length){toast('Agrega prendas antes de compartir.');return}navigator.share({title:'Pedido Bentley Kids',text:orderText()}).catch(()=>{})}
+  else if(b.id==='share'){if(!lines().length){toast('Agrega prendas antes de compartir.');return}navigator.share({title:'Pedido Bentley Kids',text:orderText()}).then(confirmar).catch(()=>{})}
 });
 $('drawer').addEventListener('click',e=>{if(e.target.id==='drawer')$('drawer').hidden=true});
 function refreshCard(p){const el=$('c-'+p.id);if(el){const n=document.createElement('div');n.innerHTML=card(p);el.replaceWith(n.firstElementChild)}}
-function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('toasts').append(d);setTimeout(()=>d.remove(),5200)}
-$('foot').textContent=`Inventario actualizado el ${D.meta.actualizado}. Las tallas disponibles de hoy están debajo de cada página. Precios mayoristas por unidad, IVA incluido. Disponibilidad sujeta a confirmación del asesor.`;
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('toasts').append(d);while($('toasts').children.length>3)$('toasts').firstChild.remove();setTimeout(()=>d.remove(),6000)}
+$('foot').textContent=`Inventario actualizado el ${D.meta.actualizado}. Las tallas disponibles de hoy están debajo de cada página. Al agregar prendas al pedido quedan apartadas 15 minutos. Precios mayoristas por unidad, IVA incluido. Disponibilidad sujeta a confirmación del asesor.`;
 if(navigator.share)$('share').hidden=false;
 
 async function makePdf(){
@@ -213,10 +271,18 @@ async function makePdf(){
   let tot=0,u=0;doc.setFontSize(11);
   for(const l of L){const s=l.q*l.p.precio;tot+=s;u+=l.q;doc.text(`${l.p.nombre} ${l.p.color}`,15,y);doc.text(`Talla ${l.t}`,110,y);doc.text(`x${l.q}`,140,y);doc.text(fmt(s),195,y,{align:'right'});y+=7;if(y>275){doc.addPage();y=20}}
   y+=4;doc.setFontSize(13);doc.text(`Total: ${u} prendas — ${fmt(tot)} (IVA incluido)`,15,y);y+=8;doc.setFontSize(9);doc.text('Disponibilidad sujeta a confirmación del asesor.',15,y);
-  doc.save('pedido-bentley-kids.pdf')
+  doc.save('pedido-bentley-kids.pdf');confirmar();
 }
-render();
-
+// avisos en vivo: solo eventos reales de otros clientes
+const msg=ev=>ev.tipo==='seleccionando'?`Alguien está apartando ${ev.producto}`:ev.tipo==='enviando'?'Alguien está a punto de enviar su pedido':ev.tipo==='pedido'?`Alguien acaba de pedir ${ev.cantidad} ${ev.producto}`:'';
+let ultimo=0;
+if(sb){
+  sb.channel('catalogo-eventos').on('postgres_changes',{event:'INSERT',schema:'public',table:'catalogo_eventos'},({new:ev})=>{if(ev&&ev.id>ultimo){ultimo=ev.id;const m=msg(ev);if(m)toast(m);refresh()}}).subscribe();
+  sb.from('catalogo_eventos').select('id').order('id',{ascending:false}).limit(1).then(({data})=>{if(data&&data[0])ultimo=Math.max(ultimo,data[0].id)});
+}
+render();refresh();
+setInterval(tick,1000);setInterval(refresh,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 }
 }
 </script>
