@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Catálogo mayorista Bentley Kids: tallas disponibles, precio mayorista y pedido por WhatsApp.">
+<meta property="og:title" content="Catálogo mayorista Bentley Kids">
+<meta property="og:description" content="Escoge tallas y cantidades y envía tu pedido por WhatsApp.">
+<meta property="og:image" content="img/portada-ninos.jpg">
+<title>Catálogo mayorista Bentley</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1ea,#17120f);--card:light-dark(#fff,#221b17);--ink:light-dark(#1d1d1b,#f3ece4);--mut:light-dark(#6b5f55,#b9aa9c);--line:light-dark(#e6dccf,#3a2f28);--acc:#8a5016;--sand:#dbad81;--hue:#1f4a32;--hue2:#0f2a1c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-g=nina]{--hue:#9b1b22;--hue2:#5c0e13}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.bb{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.5px;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hue2);z-index:30}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--hue2);color:#fff;display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;margin-right:auto}
+.brand b{font-family:"Bebas Neue",sans-serif;font-size:28px;line-height:1;letter-spacing:1px}
+.brand span{font-size:12px;opacity:.8}
+.tabs{display:flex;gap:6px;background:rgba(255,255,255,.12);border-radius:999px;padding:4px}
+.tabs button{border:0;border-radius:999px;padding:9px 18px;background:transparent;color:#fff;font-weight:700;min-height:40px}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--hue2)}
+.cartbtn{border:0;border-radius:999px;background:var(--sand);color:#1d1d1b;font-weight:700;padding:10px 16px;min-height:44px}
+.live{font-size:12px;display:flex;gap:6px;align-items:center;opacity:.9;width:100%}
+.dot{width:8px;height:8px;border-radius:50%;background:#5fd38a;flex:none}
+.cover{background:var(--hue);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center;padding-block:clamp(20px,4vw,48px);color:#fff}
+.cover img{width:100%;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.cover h1{font-size:clamp(40px,6vw,64px)}
+.cover p{max-width:46ch;opacity:.92}
+.cover .facts{display:flex;gap:24px;flex-wrap:wrap;margin-top:18px}
+.cover .facts div b{display:block;font-family:"Bebas Neue",sans-serif;font-size:40px;line-height:1}
+.cover .facts div span{font-size:13px;opacity:.85}
+@media(max-width:700px){.cover{grid-template-columns:1fr}.cover img{max-width:420px;margin:auto}}
+.sec{padding-block:clamp(24px,4vw,48px);max-width:1340px;margin:auto}
+.sec>h2{font-size:clamp(32px,4vw,44px);color:var(--hue)}
+:root[data-theme=dark] .sec>h2{color:var(--sand)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sec>h2{color:var(--sand)}}
+.sec>p{color:var(--mut);margin:4px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px}
+.card{background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.card img{display:block;width:100%;aspect-ratio:794/1123;object-fit:cover;background:#ddd}
+.fi{padding:14px 14px 16px;display:flex;flex-direction:column;gap:10px}
+.fi .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.fi h3{font-size:26px}
+.fi .col{font-size:13px;color:var(--mut);font-weight:600}
+.price{font-family:"Bebas Neue",sans-serif;font-size:28px;color:var(--acc);white-space:nowrap}
+:root[data-theme=dark] .price{color:var(--sand)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .price{color:var(--sand)}}
+.price small{font-family:Montserrat,sans-serif;font-size:11px;color:var(--mut);display:block;text-align:right}
+.badge{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:#fbe7c9;color:#7a3f06;align-self:flex-start}
+.hot{background:#e9f6ee;color:#1f6b3d}
+.sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.sz{border:1px solid var(--line);border-radius:8px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.sz b{font-size:14px}
+.sz em{font-style:normal;font-size:11px;color:var(--mut)}
+.sz em.low{color:#b3261e;font-weight:700}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700}
+.step span{min-width:18px;text-align:center;font-weight:700}
+.add{border:0;border-radius:8px;background:var(--hue);color:#fff;font-weight:700;padding:12px;min-height:44px}
+.add:disabled{opacity:.45;cursor:default}
+.note{font-size:13px;color:var(--mut)}
+#drawer{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;justify-content:flex-end}
+#drawer .panel{width:min(460px,100%);height:100%;background:var(--card);display:flex;flex-direction:column;padding:16px max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) 16px}
+.panel h2{font-size:34px}
+.lines{flex:1;overflow:auto;margin:10px 0;display:flex;flex-direction:column;gap:10px}
+.ln{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px}
+.ln img{width:56px;aspect-ratio:794/1123;object-fit:cover;border-radius:4px}
+.ln small{color:var(--mut);display:block}
+.ln button{border:0;background:none;color:#b3261e;font-weight:700;padding:8px}
+.tot{display:flex;justify-content:space-between;font-weight:700;font-size:18px;padding-block:8px;border-top:2px solid var(--ink)}
+.acts{display:grid;gap:8px}
+.acts a,.acts button{display:block;text-align:center;border-radius:8px;padding:13px;font-weight:700;text-decoration:none;border:0;min-height:44px}
+.wa{background:#1f8f4e;color:#fff}.pdf{background:var(--sand);color:#1d1d1b}.cp{background:var(--bg);color:var(--ink);border:1px solid var(--line)!important}.x{background:none;color:var(--mut)}
+#toasts{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:35;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100% - 32px))}
+.toast{background:var(--hue2);color:#fff;padding:12px 14px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:14px}
+footer{padding-block:28px;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:no-preference){.toast{animation:in .3s ease-out}@keyframes in{from{transform:translateY(12px);opacity:0}}}
+</style>
+</head>
+<body data-g="nino">
+
+<header class="pad">
+  <div class="brand"><b>Bentley Kids</b><span>Catálogo mayorista · temporada navideña</span></div>
+  <div class="tabs" role="group" aria-label="Catálogo">
+    <button id="t-nino" aria-pressed="true">Niños</button>
+    <button id="t-nina" aria-pressed="false">Niñas</button>
+  </div>
+  <button class="cartbtn" id="opencart">Mi pedido · <span id="ccount">0</span></button>
+</header>
+
+<section class="cover pad">
+  <img id="coverimg" src="img/portada-ninos.jpg" alt="Portada navideña del catálogo">
+  <div>
+    <h1 id="covtitle">Catálogo Niños</h1>
+    <p>Precios mayoristas con IVA incluido. Escoge cantidades por talla, arma tu pedido y envíalo por WhatsApp a tu asesor o descárgalo en PDF.</p>
+    <div class="facts"><div><b id="f1">0</b><span>referencias disponibles</span></div><div><b id="f2">0</b><span>con curva completa</span></div></div>
+  </div>
+</section>
+
+<main class="pad">
+  <section class="sec"><h2>Curva más completa</h2><p>Lo que tiene más tallas y unidades disponibles hoy.</p><div class="grid" id="g-curva"></div></section>
+  <section class="sec"><h2>Últimas unidades</h2><p>Pocas tallas o pocas unidades. Cuando se agota una talla, desaparece del catálogo.</p><div class="grid" id="g-ultimas"></div></section>
+</main>
+
+<footer class="pad" id="foot"></footer>
+
+<div id="drawer" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dtitle">
+    <h2 id="dtitle">Mi pedido</h2>
+    <div class="lines" id="lines"></div>
+    <div class="tot"><span id="tunits">0 prendas</span><span id="tvalue">$0</span></div>
+    <div class="acts">
+      <a class="wa" id="wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      <button class="pdf" id="pdf">Descargar pedido en PDF</button>
+      <button class="cp" id="share" hidden>Compartir pedido</button>
+      <button class="cp" id="copy">Copiar texto del pedido</button>
+      <button class="x" id="closecart">Seguir viendo el catálogo</button>
+    </div>
+    <p class="note" id="dnote"></p>
+  </div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+fetch('data/catalogo.json',{cache:'no-store'}).then(r=>r.json()).then(boot).catch(()=>{document.getElementById('g-curva').textContent='No se pudo cargar el catálogo. Recarga la página.'});
+function boot(D){
+const P=D.productos;
+const $=id=>document.getElementById(id);
+const fmt=n=>'$'+Math.round(n).toLocaleString('es-CO');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let g='nino';
+let cart={};
+try{cart=JSON.parse(localStorage.getItem('bk-cart')||'{}')}catch(e){}
+const pick={};
+const recent={};
+const save=()=>{try{localStorage.setItem('bk-cart',JSON.stringify(cart))}catch(e){}};
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+const inCart=(sku,t)=>Object.entries(cart).reduce((a,[k,v])=>{const [id,tt]=k.split('|');return a+(byId[id]&&byId[id].sku===sku&&tt==t?v:0)},0);
+
+function card(p){
+  const ts=Object.entries(p.tallas);
+  const sold=recent[p.sku];
+  return `<article class="card" id="c-${p.id}">
+  <img src="${esc(p.img)}" alt="${esc(p.nombre+' '+p.color)}" loading="lazy">
+  <div class="fi">
+    <div class="top"><div><h3>${esc(p.nombre)}</h3><div class="col">${esc(p.color)}</div></div>
+    <div class="price">${fmt(p.precio)}<small>mayorista c/u</small></div></div>
+    ${sold?`<span class="badge hot">${sold} pedidas hoy</span>`:p.sec==='ultimas'?'<span class="badge">Últimas unidades</span>':''}
+    <div class="sizes">${ts.map(([t,n])=>{const left=n-inCart(p.sku,t);const q=(pick[p.id]||{})[t]||0;return `<div class="sz"><b>Talla ${t}</b><em class="${left<=2?'low':''}">${left<=0?'Sin unidades':left<=5?'Quedan '+left:'Disponible'}</em>
+      <div class="step"><button data-a="-" data-p="${p.id}" data-t="${t}" aria-label="Quitar talla ${t}">−</button><span>${q}</span><button data-a="+" data-p="${p.id}" data-t="${t}" aria-label="Agregar talla ${t}" ${q>=left?'disabled':''}>+</button></div></div>`}).join('')}</div>
+    <button class="add" data-add="${p.id}" ${Object.values(pick[p.id]||{}).some(v=>v>0)?'':'disabled'}>Agregar al pedido</button>
+  </div></article>`;
+}
+function render(){
+  document.body.dataset.g=g;
+  $('t-nino').setAttribute('aria-pressed',g==='nino');$('t-nina').setAttribute('aria-pressed',g==='nina');
+  $('coverimg').src=g==='nino'?'img/portada-ninos.jpg':'img/portada-ninas.jpg';
+  $('covtitle').textContent=g==='nino'?'Catálogo Niños':'Catálogo Niñas';
+  const L=P.filter(p=>p.g===g);
+  $('f1').textContent=L.length;$('f2').textContent=L.filter(p=>Object.keys(p.tallas).length===7).length;
+  $('g-curva').innerHTML=L.filter(p=>p.sec==='curva').map(card).join('');
+  $('g-ultimas').innerHTML=L.filter(p=>p.sec==='ultimas').map(card).join('');
+  renderCart();
+}
+function lines(){return Object.entries(cart).filter(([k,v])=>v>0&&byId[k.split('|')[0]]).map(([k,v])=>{const [id,t]=k.split('|');return {k,p:byId[id],t,q:v}})}
+function orderText(){
+  const L=lines();let tot=0,u=0;
+  const rows=L.map(l=>{tot+=l.q*l.p.precio;u+=l.q;return `• ${l.p.nombre} ${l.p.color} — talla ${l.t} x${l.q} = ${fmt(l.q*l.p.precio)}`});
+  return `Hola, quiero hacer este pedido mayorista de Bentley Kids:\n\n${rows.join('\n')}\n\nTotal: ${u} prendas — ${fmt(tot)} (IVA incluido)\nDisponibilidad sujeta a confirmación del asesor.`;
+}
+function renderCart(){
+  const L=lines();const u=L.reduce((a,l)=>a+l.q,0);const v=L.reduce((a,l)=>a+l.q*l.p.precio,0);
+  $('ccount').textContent=u;$('tunits').textContent=u+' prendas';$('tvalue').textContent=fmt(v);
+  $('lines').innerHTML=L.length?L.map(l=>`<div class="ln"><img src="${esc(l.p.img)}" alt=""><div><b>${esc(l.p.nombre)}</b><small>${esc(l.p.color)} · talla ${esc(l.t)} · ${l.q} x ${fmt(l.p.precio)}</small></div><button data-rm="${esc(l.k)}" aria-label="Quitar">Quitar</button></div>`).join(''):'<p class="note">Tu pedido está vacío. Escoge tallas y cantidades en el catálogo.</p>';
+  $('wa').href='https://wa.me/?text='+encodeURIComponent(orderText());
+  $('wa').toggleAttribute('aria-disabled',!L.length);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,a');if(!b)return;
+  if(b.dataset.a){const p=byId[b.dataset.p],t=b.dataset.t;const left=p.tallas[t]-inCart(p.sku,t);pick[p.id]=pick[p.id]||{};let q=pick[p.id][t]||0;q=b.dataset.a==='+'?Math.min(left,q+1):Math.max(0,q-1);pick[p.id][t]=q;refreshCard(p)}
+  else if(b.dataset.add){const p=byId[b.dataset.add];for(const [t,q] of Object.entries(pick[p.id]||{}))if(q>0){const k=p.id+'|'+t;cart[k]=(cart[k]||0)+q}pick[p.id]={};save();render();toast('Agregado a tu pedido: '+p.nombre+' '+p.color)}
+  else if(b.dataset.rm){delete cart[b.dataset.rm];save();render()}
+  else if(b.id==='t-nino'||b.id==='t-nina'){g=b.id.slice(2);render();scrollTo({top:0})}
+  else if(b.id==='opencart'){$('drawer').hidden=false;renderCart()}
+  else if(b.id==='closecart'){$('drawer').hidden=true}
+  else if(b.id==='copy'){navigator.clipboard?.writeText(orderText()).then(()=>toast('Pedido copiado. Pégalo en el chat de tu asesor.'),()=>toast('No se pudo copiar. Usa el botón de WhatsApp.'))}
+  else if(b.id==='wa'){if(!lines().length){e.preventDefault();toast('Agrega prendas antes de enviar el pedido.');return}}
+  else if(b.id==='pdf'){makePdf()}
+  else if(b.id==='share'){if(!lines().length){toast('Agrega prendas antes de compartir.');return}navigator.share({title:'Pedido Bentley Kids',text:orderText()}).catch(()=>{})}
+});
+$('drawer').addEventListener('click',e=>{if(e.target.id==='drawer')$('drawer').hidden=true});
+function refreshCard(p){const el=$('c-'+p.id);if(el){const n=document.createElement('div');n.innerHTML=card(p);el.replaceWith(n.firstElementChild)}}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('toasts').append(d);setTimeout(()=>d.remove(),5200)}
+$('foot').textContent=`Inventario actualizado el ${D.meta.actualizado}. Las tallas disponibles de hoy están debajo de cada página. Precios mayoristas por unidad, IVA incluido. Disponibilidad sujeta a confirmación del asesor.`;
+if(navigator.share)$('share').hidden=false;
+
+async function makePdf(){
+  const L=lines();if(!L.length){toast('Agrega prendas antes de descargar el pedido.');return}
+  const {jsPDF}=window.jspdf||{};if(!jsPDF){toast('La descarga no está disponible. Usa WhatsApp o copia el pedido.');return}
+  const doc=new jsPDF({unit:'mm',format:'a4'});let y=20;
+  doc.setFontSize(18);doc.text('Pedido mayorista Bentley Kids',15,y);y+=8;doc.setFontSize(10);doc.text(new Date().toLocaleString('es-CO'),15,y);y+=10;
+  let tot=0,u=0;doc.setFontSize(11);
+  for(const l of L){const s=l.q*l.p.precio;tot+=s;u+=l.q;doc.text(`${l.p.nombre} ${l.p.color}`,15,y);doc.text(`Talla ${l.t}`,110,y);doc.text(`x${l.q}`,140,y);doc.text(fmt(s),195,y,{align:'right'});y+=7;if(y>275){doc.addPage();y=20}}
+  y+=4;doc.setFontSize(13);doc.text(`Total: ${u} prendas — ${fmt(tot)} (IVA incluido)`,15,y);y+=8;doc.setFontSize(9);doc.text('Disponibilidad sujeta a confirmación del asesor.',15,y);
+  doc.save('pedido-bentley-kids.pdf')
+}
+render();
+
+}
+}
+</script>
+</body>
+</html>

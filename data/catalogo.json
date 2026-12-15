@@ -1,0 +1,474 @@
+{
+ "meta": {
+  "actualizado": "2026-12-15"
+ },
+ "productos": [
+  {
+   "id": "a05",
+   "g": "nina",
+   "sku": "SET PALOMINO NEGRO",
+   "nombre": "Set Palomino",
+   "color": "Negro",
+   "precio": 45000,
+   "tallas": {
+    "16": 2,
+    "14": 2,
+    "12": 2,
+    "10": 1,
+    "8": 4,
+    "6": 1,
+    "4": 2
+   },
+   "total": 14,
+   "sec": "curva",
+   "img": "img/a05.jpg"
+  },
+  {
+   "id": "a20",
+   "g": "nina",
+   "sku": "SET FRANKY CAFE",
+   "nombre": "Set Franky",
+   "color": "Café",
+   "precio": 119900,
+   "tallas": {
+    "16": 3,
+    "14": 2,
+    "12": 2,
+    "10": 1,
+    "8": 1,
+    "6": 1
+   },
+   "total": 10,
+   "sec": "curva",
+   "img": "img/a20.jpg"
+  },
+  {
+   "id": "a07",
+   "g": "nina",
+   "sku": "CONJUNTO ISABELLA BEIGE",
+   "nombre": "Conjunto Isabella",
+   "color": "Beige",
+   "precio": 69000,
+   "tallas": {
+    "16": 10,
+    "14": 8,
+    "12": 1,
+    "6": 1,
+    "4": 9
+   },
+   "total": 29,
+   "sec": "curva",
+   "img": "img/a07.jpg"
+  },
+  {
+   "id": "a09",
+   "g": "nina",
+   "sku": "CONJUNTO ISABELLA MARFIL",
+   "nombre": "Conjunto Isabella",
+   "color": "Marfil",
+   "precio": 69000,
+   "tallas": {
+    "16": 3,
+    "14": 4,
+    "12": 1,
+    "10": 1,
+    "4": 9
+   },
+   "total": 18,
+   "sec": "curva",
+   "img": "img/a09.jpg"
+  },
+  {
+   "id": "a08",
+   "g": "nina",
+   "sku": "CONJUNTO ISABELLA NEGRO",
+   "nombre": "Conjunto Isabella",
+   "color": "Negro",
+   "precio": 69000,
+   "tallas": {
+    "14": 2,
+    "8": 1,
+    "6": 2,
+    "4": 7
+   },
+   "total": 12,
+   "sec": "curva",
+   "img": "img/a08.jpg"
+  },
+  {
+   "id": "a18",
+   "g": "nina",
+   "sku": "CONJUNTO TRENZAS AVENA",
+   "nombre": "Conjunto Trenzas",
+   "color": "Avena",
+   "precio": 75000,
+   "tallas": {
+    "12": 1,
+    "8": 1,
+    "6": 1,
+    "4": 7
+   },
+   "total": 10,
+   "sec": "curva",
+   "img": "img/a18.jpg"
+  },
+  {
+   "id": "a06",
+   "g": "nina",
+   "sku": "CONJUNTO ISABELLA CAMEL",
+   "nombre": "Conjunto Isabella",
+   "color": "Camel",
+   "precio": 69000,
+   "tallas": {
+    "16": 1,
+    "14": 3,
+    "12": 1,
+    "8": 1,
+    "6": 1,
+    "4": 1
+   },
+   "total": 8,
+   "sec": "ultimas",
+   "img": "img/a06.jpg"
+  },
+  {
+   "id": "a03",
+   "g": "nina",
+   "sku": "CONJUNTO SOLOMUN ROJO",
+   "nombre": "Conjunto Solomunt",
+   "color": "Rojo",
+   "precio": 89900,
+   "tallas": {
+    "16": 2,
+    "12": 1,
+    "10": 1,
+    "8": 1
+   },
+   "total": 5,
+   "sec": "ultimas",
+   "img": "img/a03.jpg"
+  },
+  {
+   "id": "a10",
+   "g": "nina",
+   "sku": "CONJUNTO OSLO MARFIL",
+   "nombre": "Conjunto Oslo",
+   "color": "Marfil",
+   "precio": 69000,
+   "tallas": {
+    "14": 1,
+    "4": 4
+   },
+   "total": 5,
+   "sec": "ultimas",
+   "img": "img/a10.jpg"
+  },
+  {
+   "id": "a01",
+   "g": "nina",
+   "sku": "CONJUNTO DAKOTA BEIGE",
+   "nombre": "Conjunto Dakota",
+   "color": "Beige",
+   "precio": 60000,
+   "tallas": {
+    "8": 1,
+    "4": 2
+   },
+   "total": 3,
+   "sec": "ultimas",
+   "img": "img/a01.jpg"
+  },
+  {
+   "id": "a14",
+   "g": "nina",
+   "sku": "CONJUNTO KODA NEGRO",
+   "nombre": "Conjunto Koda",
+   "color": "Negro",
+   "precio": 79000,
+   "tallas": {
+    "4": 6
+   },
+   "total": 6,
+   "sec": "ultimas",
+   "img": "img/a14.jpg"
+  },
+  {
+   "id": "a17",
+   "g": "nina",
+   "sku": "CONJUNTO KODA BEIGE",
+   "nombre": "Conjunto Koda",
+   "color": "Beige",
+   "precio": 79000,
+   "tallas": {
+    "4": 6
+   },
+   "total": 6,
+   "sec": "ultimas",
+   "img": "img/a17.jpg"
+  },
+  {
+   "id": "a15",
+   "g": "nina",
+   "sku": "CONJUNTO KODA MARFIL",
+   "nombre": "Conjunto Koda",
+   "color": "Marfil",
+   "precio": 79000,
+   "tallas": {
+    "4": 4
+   },
+   "total": 4,
+   "sec": "ultimas",
+   "img": "img/a15.jpg"
+  },
+  {
+   "id": "o16",
+   "g": "nino",
+   "sku": "CONJUNTO CORE NEGRO",
+   "nombre": "Conjunto Core",
+   "color": "Negro",
+   "precio": 53000,
+   "tallas": {
+    "16": 14,
+    "14": 19,
+    "12": 18,
+    "10": 9,
+    "8": 18,
+    "6": 16,
+    "4": 21
+   },
+   "total": 115,
+   "sec": "curva",
+   "img": "img/o16.jpg"
+  },
+  {
+   "id": "o09",
+   "g": "nino",
+   "sku": "CONJUNTO NIÑO TIMON NEGRO",
+   "nombre": "Conjunto Timón",
+   "color": "Negro",
+   "precio": 59000,
+   "tallas": {
+    "16": 19,
+    "14": 21,
+    "12": 13,
+    "10": 13,
+    "8": 6,
+    "6": 9,
+    "4": 16
+   },
+   "total": 97,
+   "sec": "curva",
+   "img": "img/o09.jpg"
+  },
+  {
+   "id": "o14",
+   "g": "nino",
+   "sku": "CONJUNTO CORE CAMEL",
+   "nombre": "Conjunto Core",
+   "color": "Camel",
+   "precio": 53000,
+   "tallas": {
+    "16": 12,
+    "14": 13,
+    "12": 14,
+    "10": 8,
+    "8": 9,
+    "6": 12,
+    "4": 7
+   },
+   "total": 75,
+   "sec": "curva",
+   "img": "img/o14.jpg"
+  },
+  {
+   "id": "o11",
+   "g": "nino",
+   "sku": "CONJUNTO ROCKET NEGRO",
+   "nombre": "Conjunto Rocket",
+   "color": "Negro",
+   "precio": 48000,
+   "tallas": {
+    "16": 9,
+    "14": 10,
+    "12": 10,
+    "10": 5,
+    "8": 7,
+    "6": 8,
+    "4": 15
+   },
+   "total": 64,
+   "sec": "curva",
+   "img": "img/o11.jpg"
+  },
+  {
+   "id": "o15",
+   "g": "nino",
+   "sku": "CONJUNTO CORE GRIS CLARO",
+   "nombre": "Conjunto Core",
+   "color": "Gris Claro",
+   "precio": 53000,
+   "tallas": {
+    "16": 6,
+    "14": 12,
+    "12": 6,
+    "10": 4,
+    "8": 13,
+    "6": 7,
+    "4": 10
+   },
+   "total": 58,
+   "sec": "curva",
+   "img": "img/o15.jpg"
+  },
+  {
+   "id": "o20",
+   "g": "nino",
+   "sku": "SET FRANKY MARFIL",
+   "nombre": "Set Franky",
+   "color": "Marfil",
+   "precio": 119900,
+   "tallas": {
+    "16": 4,
+    "14": 6,
+    "12": 4,
+    "10": 3,
+    "8": 4,
+    "6": 3,
+    "4": 5
+   },
+   "total": 29,
+   "sec": "curva",
+   "img": "img/o20.jpg"
+  },
+  {
+   "id": "o06",
+   "g": "nino",
+   "sku": "CONJUNTO TRENDY NEGRO",
+   "nombre": "Conjunto Trendy",
+   "color": "Negro",
+   "precio": 49900,
+   "tallas": {
+    "12": 1,
+    "8": 3,
+    "6": 5,
+    "4": 5
+   },
+   "total": 14,
+   "sec": "curva",
+   "img": "img/o06.jpg"
+  },
+  {
+   "id": "o18",
+   "g": "nino",
+   "sku": "CONJUNTO TRENZAS AVENA",
+   "nombre": "Conjunto Trenzas",
+   "color": "Avena",
+   "precio": 75000,
+   "tallas": {
+    "12": 1,
+    "8": 1,
+    "6": 1,
+    "4": 7
+   },
+   "total": 10,
+   "sec": "curva",
+   "img": "img/o18.jpg"
+  },
+  {
+   "id": "o08",
+   "g": "nino",
+   "sku": "CONJUNTO TRENDY VERDE MILITAR",
+   "nombre": "Conjunto Trendy",
+   "color": "Verde Militar",
+   "precio": 49900,
+   "tallas": {
+    "16": 1,
+    "14": 3,
+    "8": 1,
+    "4": 3
+   },
+   "total": 8,
+   "sec": "ultimas",
+   "img": "img/o08.jpg"
+  },
+  {
+   "id": "o02",
+   "g": "nino",
+   "sku": "CONJUNTO SOLOMUN ROJO",
+   "nombre": "Conjunto Solomunt",
+   "color": "Rojo",
+   "precio": 89900,
+   "tallas": {
+    "16": 2,
+    "12": 1,
+    "10": 1,
+    "8": 1
+   },
+   "total": 5,
+   "sec": "ultimas",
+   "img": "img/o02.jpg"
+  },
+  {
+   "id": "o07",
+   "g": "nino",
+   "sku": "CONJUNTO TRENDY MARFIL",
+   "nombre": "Conjunto Trendy",
+   "color": "Marfil",
+   "precio": 49900,
+   "tallas": {
+    "8": 1,
+    "6": 4,
+    "4": 4
+   },
+   "total": 9,
+   "sec": "ultimas",
+   "img": "img/o07.jpg"
+  },
+  {
+   "id": "o17",
+   "g": "nino",
+   "sku": "CONJUNTO CORE AZUL BEBE",
+   "nombre": "Conjunto Core",
+   "color": "Azul Bebe",
+   "precio": 53000,
+   "tallas": {
+    "14": 1,
+    "12": 2,
+    "10": 1
+   },
+   "total": 4,
+   "sec": "ultimas",
+   "img": "img/o17.jpg"
+  },
+  {
+   "id": "o10",
+   "g": "nino",
+   "sku": "CONJUNTO NIÑO TIMON AVENA",
+   "nombre": "Conjunto Timón",
+   "color": "Avena",
+   "precio": 59000,
+   "tallas": {
+    "16": 4,
+    "8": 1
+   },
+   "total": 5,
+   "sec": "ultimas",
+   "img": "img/o10.jpg"
+  },
+  {
+   "id": "o01",
+   "g": "nino",
+   "sku": "CONJUNTO DAKOTA BEIGE",
+   "nombre": "Conjunto Dakota",
+   "color": "Beige",
+   "precio": 60000,
+   "tallas": {
+    "8": 1,
+    "4": 2
+   },
+   "total": 3,
+   "sec": "ultimas",
+   "img": "img/o01.jpg"
+  }
+ ]
+}
