@@ -148,6 +148,7 @@ const fmt=n=>'$'+Math.round(n).toLocaleString('es-CO');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let ses=ls.get('bk-ses',null);if(!ses){ses=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/-/g,'');ls.set('bk-ses',ses)}
+let pub=ls.get('bk-pub',null);if(!pub){pub=Math.random().toString(36).slice(2,12)+Date.now().toString(36);ls.set('bk-pub',pub)}
 let g='nino';
 let cart=ls.get('bk-cart2',{});      // "pid|talla" -> cantidad
 let vence=ls.get('bk-vence',0);      // ms: fin de la reserva de 15 min
@@ -232,7 +233,7 @@ async function apartar(p){
   if(enviado){cart={};enviado=false}
   let ok=0;
   for(const [t,q] of sel){
-    const r=await rpc('catalogo_reservar',{p_sesion:ses,p_sku:p.sku,p_talla:Number(t),p_cantidad:q});
+    const r=await rpc('catalogo_reservar',{p_sesion:ses,p_sku:p.sku,p_talla:Number(t),p_cantidad:q,p_origen:pub});
     if(r.error&&!sb){const k=p.id+'|'+t;cart[k]=(cart[k]||0)+q;ok+=q;continue}
     if(r.data&&r.data.ok){const k=p.id+'|'+t;cart[k]=(cart[k]||0)+q;ok+=q;vence=new Date(r.data.vence).getTime()}
     else{const d=r.data?.disponible;toast(r.data?.error==='limite'?'Llegaste al máximo de prendas apartadas a la vez. Envía tu pedido primero.':`Talla ${t}: otro cliente acaba de apartarla${d!=null?'. Quedan '+d:''}.`)}
@@ -242,14 +243,14 @@ async function apartar(p){
   if(ok)toast(`Apartamos ${ok} ${ok===1?'prenda':'prendas'} de ${p.nombre} ${p.color} por 15 minutos.`);
   await refresh();
 }
-async function confirmar(){if(enviado||!lines().length)return;enviado=true;save();await rpc('catalogo_confirmar',{p_sesion:ses});renderCart()}
+async function confirmar(){if(enviado||!lines().length)return;enviado=true;save();await rpc('catalogo_confirmar',{p_sesion:ses,p_origen:pub});renderCart()}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,a');if(!b)return;
   if(b.dataset.a){const p=byId[b.dataset.p],t=b.dataset.t;const left=libre(p,t);pick[p.id]=pick[p.id]||{};let q=pick[p.id][t]||0;q=b.dataset.a==='+'?Math.min(left,q+1):Math.max(0,q-1);pick[p.id][t]=q;refreshCard(p)}
   else if(b.dataset.add){b.disabled=true;apartar(byId[b.dataset.add])}
   else if(b.dataset.rm){const [id,t]=b.dataset.rm.split('|');delete cart[b.dataset.rm];save();rpc('catalogo_liberar',{p_sesion:ses,p_sku:byId[id].sku,p_talla:Number(t)}).then(refresh);render()}
   else if(b.id==='t-nino'||b.id==='t-nina'){g=b.id.slice(2);render();scrollTo({top:0})}
-  else if(b.id==='opencart'){$('drawer').hidden=false;renderCart();if(lines().length&&!enviado)rpc('catalogo_enviando',{p_sesion:ses})}
+  else if(b.id==='opencart'){$('drawer').hidden=false;renderCart();if(lines().length&&!enviado)rpc('catalogo_enviando',{p_sesion:ses,p_origen:pub})}
   else if(b.id==='closecart'){$('drawer').hidden=true}
   else if(b.id==='nuevo'){cart={};vence=0;enviado=false;save();render()}
   else if(b.id==='copy'){if(!lines().length)return;navigator.clipboard?.writeText(orderText()).then(()=>{toast('Pedido copiado. Pégalo en el chat de tu asesor.');confirmar()},()=>toast('No se pudo copiar. Usa el botón de WhatsApp.'))}
@@ -277,7 +278,7 @@ async function makePdf(){
 const msg=ev=>ev.tipo==='seleccionando'?`Alguien está apartando ${ev.producto}`:ev.tipo==='enviando'?'Alguien está a punto de enviar su pedido':ev.tipo==='pedido'?`Alguien acaba de pedir ${ev.cantidad} ${ev.producto}`:'';
 let ultimo=0;
 if(sb){
-  sb.channel('catalogo-eventos').on('postgres_changes',{event:'INSERT',schema:'public',table:'catalogo_eventos'},({new:ev})=>{if(ev&&ev.id>ultimo){ultimo=ev.id;const m=msg(ev);if(m)toast(m);refresh()}}).subscribe();
+  sb.channel('catalogo-eventos').on('postgres_changes',{event:'INSERT',schema:'public',table:'catalogo_eventos'},({new:ev})=>{if(ev&&ev.id>ultimo){ultimo=ev.id;if(ev.origen!==pub){const m=msg(ev);if(m)toast(m)}refresh()}}).subscribe();
   sb.from('catalogo_eventos').select('id').order('id',{ascending:false}).limit(1).then(({data})=>{if(data&&data[0])ultimo=Math.max(ultimo,data[0].id)});
 }
 render();refresh();
