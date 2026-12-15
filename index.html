@@ -83,6 +83,15 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 #toasts{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:35;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100% - 32px))}
 .toast{background:var(--hue2);color:#fff;padding:12px 14px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:14px}
 .sz.off{opacity:.6}.sz em.rel{color:var(--mut)}.hold{background:#fbe7c9;color:#5c3105;border-radius:8px;padding:10px 12px;font-size:14px;font-weight:600}
+.dhead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;position:sticky;top:0;background:var(--card);padding-bottom:8px;border-bottom:1px solid var(--line)}
+.dhead h2{font-size:30px}
+.back{display:flex;align-items:center;gap:4px;border:0;background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px 8px 8px;min-height:44px;font-weight:700}
+.vaciar{border:0;background:none;color:#b3261e;font-weight:700;min-height:44px;padding:0 6px}
+.ln{grid-template-columns:56px minmax(0,1fr) auto!important}
+.lnr{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.lnq{margin-top:6px}.ln .lnq button{width:36px;height:36px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:50%;padding:0;font-size:18px}.ln .lnq button:disabled{opacity:.4}
+.rm{border:1px solid #e3b4b0!important;border-radius:8px;background:none;color:#b3261e;font-weight:700;padding:8px 10px!important;min-height:36px}
+.sz em.mio{color:var(--acc);font-weight:700}
 footer{padding-block:28px;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
 @media(prefers-reduced-motion:no-preference){.toast{animation:in .3s ease-out}@keyframes in{from{transform:translateY(12px);opacity:0}}}
 </style>
@@ -116,19 +125,26 @@ footer{padding-block:28px;color:var(--mut);font-size:13px;border-top:1px solid v
 
 <div id="drawer" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dtitle">
-    <h2 id="dtitle">Mi pedido</h2>
+    <div class="dhead">
+      <button class="back" id="back" aria-label="Volver al catálogo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Volver</span></button>
+      <h2 id="dtitle">Mi pedido</h2>
+      <button class="vaciar" id="vaciar" hidden>Vaciar</button>
+    </div>
     <p class="hold" id="hold" hidden></p>
     <div class="lines" id="lines"></div>
-    <div class="tot"><span id="tunits">0 prendas</span><span id="tvalue">$0</span></div>
+    <div id="acts" hidden>
+      <div class="tot"><span id="tunits">0 prendas</span><span id="tvalue">$0</span></div>
+      <div class="acts">
+        <a class="wa" id="wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+        <button class="pdf" id="pdf">Descargar pedido en PDF</button>
+        <button class="cp" id="share" hidden>Compartir pedido</button>
+        <button class="cp" id="copy">Copiar texto del pedido</button>
+      </div>
+    </div>
     <div class="acts">
-      <a class="wa" id="wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
-      <button class="pdf" id="pdf">Descargar pedido en PDF</button>
-      <button class="cp" id="share" hidden>Compartir pedido</button>
-      <button class="cp" id="copy">Copiar texto del pedido</button>
       <button class="cp" id="nuevo" hidden>Empezar un pedido nuevo</button>
       <button class="x" id="closecart">Seguir viendo el catálogo</button>
     </div>
-    <p class="note" id="dnote"></p>
   </div>
 </div>
 <div id="toasts" aria-live="polite"></div>
@@ -150,21 +166,21 @@ const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){re
 let ses=ls.get('bk-ses',null);if(!ses){ses=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/-/g,'');ls.set('bk-ses',ses)}
 let pub=ls.get('bk-pub',null);if(!pub){pub=Math.random().toString(36).slice(2,12)+Date.now().toString(36);ls.set('bk-pub',pub)}
 let g='nino';
-let cart=ls.get('bk-cart2',{});      // "pid|talla" -> cantidad
-let vence=ls.get('bk-vence',0);      // ms: fin de la reserva de 15 min
-let enviado=ls.get('bk-enviado',false);
-const pick={};
-let disp=null;                       // sku -> talla -> {d, libera}
 const byId=Object.fromEntries(P.map(p=>[p.id,p]));
-const save=()=>{ls.set('bk-cart2',cart);ls.set('bk-vence',vence);ls.set('bk-enviado',enviado)};
-const mine=(sku,t)=>Object.entries(cart).reduce((a,[k,v])=>{const [id,tt]=k.split('|');return a+(byId[id]&&byId[id].sku===sku&&tt==t?v:0)},0);
-// unidades que este cliente todavía puede agregar
+let pagina=ls.get('bk-pagina',{});    // "sku|talla" -> id de la página desde donde se apartó
+let cart={};                          // "pid|talla" -> cantidad (copia de lo que el servidor tiene apartado)
+let vence=0;
+let enviado=ls.get('bk-enviado',null); // copia del último pedido enviado
+let busy=false;
+const pick={};
+let disp=null;
+const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function libre(p,t){
   if(disp&&disp[p.sku]&&disp[p.sku][t])return disp[p.sku][t].d;
   if(disp)return 0;
-  return Math.max(0,p.tallas[t]-mine(p.sku,t));
+  return p.tallas[t];
 }
-const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function paginaDe(sku,t){const k=sku+'|'+t;if(pagina[k]&&byId[pagina[k]])return pagina[k];const c=P.filter(p=>p.sku===sku&&p.tallas[t]!=null);return (c.find(p=>p.g===g)||c[0]||{}).id}
 
 function card(p){
   const ts=Object.keys(p.tallas);
@@ -174,11 +190,11 @@ function card(p){
     <div class="top"><div><h3>${esc(p.nombre)}</h3><div class="col">${esc(p.color)}</div></div>
     <div class="price">${fmt(p.precio)}<small>mayorista c/u</small></div></div>
     ${p.sec==='ultimas'?'<span class="badge">Últimas unidades</span>':''}
-    <div class="sizes">${ts.map(t=>{const left=libre(p,t);const q=(pick[p.id]||{})[t]||0;const lib=disp?.[p.sku]?.[t]?.libera;
-      const lab=left<=0?(lib?'Apartada por otro cliente':'Sin unidades'):left<=5?'Quedan '+left:'Disponible';
-      return `<div class="sz${left<=0?' off':''}"><b>Talla ${t}</b><em class="${left<=2?'low':''}">${lab}</em>${left<=0&&lib?`<em class="rel" data-lib="${esc(lib)}"></em>`:''}
-      <div class="step"><button data-a="-" data-p="${p.id}" data-t="${t}" aria-label="Quitar talla ${t}" ${q<=0?'disabled':''}>−</button><span>${q}</span><button data-a="+" data-p="${p.id}" data-t="${t}" aria-label="Agregar talla ${t}" ${q>=left?'disabled':''}>+</button></div></div>`}).join('')}</div>
-    <button class="add" data-add="${p.id}" ${Object.values(pick[p.id]||{}).some(v=>v>0)?'':'disabled'}>Apartar y agregar al pedido</button>
+    <div class="sizes">${ts.map(t=>{const left=libre(p,t);const q=(pick[p.id]||{})[t]||0;const lib=disp?.[p.sku]?.[t]?.libera;const mio=cart[p.id+'|'+t]||0;
+      const lab=left<=0?(mio?'Ya está en tu pedido':lib?'Apartada por otro cliente':'Sin unidades'):left<=5?'Quedan '+left:'Disponible';
+      return `<div class="sz${left<=0?' off':''}"><b>Talla ${t}</b><em class="${left<=2&&!mio?'low':''}">${lab}</em>${left<=0&&lib&&!mio?`<em class="rel" data-lib="${esc(lib)}"></em>`:''}${mio?`<em class="mio">${mio} en tu pedido</em>`:''}
+      <div class="step"><button data-a="-" data-p="${p.id}" data-t="${t}" aria-label="Menos talla ${t}" ${q<=0?'disabled':''}>−</button><span>${q}</span><button data-a="+" data-p="${p.id}" data-t="${t}" aria-label="Más talla ${t}" ${q>=left?'disabled':''}>+</button></div></div>`}).join('')}</div>
+    <button class="add" data-add="${p.id}" ${Object.values(pick[p.id]||{}).some(v=>v>0)&&!busy?'':'disabled'}>Apartar y agregar al pedido</button>
   </div></article>`;
 }
 function render(){
@@ -190,82 +206,96 @@ function render(){
   $('f1').textContent=L.length;$('f2').textContent=L.filter(p=>Object.keys(p.tallas).length===7).length;
   $('g-curva').innerHTML=L.filter(p=>p.sec==='curva').map(card).join('');
   $('g-ultimas').innerHTML=L.filter(p=>p.sec==='ultimas').map(card).join('');
-  renderCart();tick();
+  renderCart();
 }
-function lines(){return Object.entries(cart).filter(([k,v])=>v>0&&byId[k.split('|')[0]]).map(([k,v])=>{const [id,t]=k.split('|');return {k,p:byId[id],t,q:v}})}
-function orderText(){
-  const L=lines();let tot=0,u=0;
+function lines(src){src=src||cart;return Object.entries(src).filter(([k,v])=>v>0&&byId[k.split('|')[0]]).map(([k,v])=>{const [id,t]=k.split('|');return {k,p:byId[id],t,q:v}})}
+function orderText(src){
+  const L=lines(src);let tot=0,u=0;
   const rows=L.map(l=>{tot+=l.q*l.p.precio;u+=l.q;return `• ${l.p.nombre} ${l.p.color} — talla ${l.t} x${l.q} = ${fmt(l.q*l.p.precio)}`});
   return `Hola, quiero hacer este pedido mayorista de Bentley Kids:\n\n${rows.join('\n')}\n\nTotal: ${u} prendas — ${fmt(tot)} (IVA incluido)\nDisponibilidad sujeta a confirmación del asesor.`;
 }
+const showing=()=>lines().length?cart:(enviado||{});
 function renderCart(){
-  const L=lines();const u=L.reduce((a,l)=>a+l.q,0);const v=L.reduce((a,l)=>a+l.q*l.p.precio,0);
-  $('ccount').textContent=u;$('tunits').textContent=u+' prendas';$('tvalue').textContent=fmt(v);
-  $('lines').innerHTML=L.length?L.map(l=>`<div class="ln"><img src="${esc(l.p.img)}" alt=""><div><b>${esc(l.p.nombre)}</b><small>${esc(l.p.color)} · talla ${esc(l.t)} · ${l.q} x ${fmt(l.p.precio)}</small></div>${enviado?'':`<button data-rm="${esc(l.k)}" aria-label="Quitar">Quitar</button>`}</div>`).join(''):'<p class="note">Tu pedido está vacío. Escoge tallas y cantidades en el catálogo: al agregarlas quedan apartadas para ti 15 minutos.</p>';
-  $('wa').href='https://wa.me/?text='+encodeURIComponent(orderText());
-  $('hold').hidden=!L.length;
-  $('nuevo').hidden=!enviado;
+  const src=showing();const sent=!lines().length&&!!enviado;
+  const L=lines(src);const u=L.reduce((a,l)=>a+l.q,0);const v=L.reduce((a,l)=>a+l.q*l.p.precio,0);
+  $('ccount').textContent=lines().reduce((a,l)=>a+l.q,0);$('tunits').textContent=u+(u===1?' prenda':' prendas');$('tvalue').textContent=fmt(v);
+  $('lines').innerHTML=L.length?L.map(l=>`<div class="ln"><img src="${esc(l.p.img)}" alt=""><div><b>${esc(l.p.nombre)}</b><small>${esc(l.p.color)} · talla ${esc(l.t)} · ${fmt(l.p.precio)} c/u</small>
+    ${sent?`<small>${l.q} ${l.q===1?'prenda':'prendas'}</small>`:`<div class="step lnq"><button data-q="-" data-k="${esc(l.k)}" aria-label="Una menos" ${busy?'disabled':''}>−</button><span>${l.q}</span><button data-q="+" data-k="${esc(l.k)}" aria-label="Una más" ${busy||libre(l.p,l.t)<=0?'disabled':''}>+</button></div>`}</div>
+    <div class="lnr"><b>${fmt(l.q*l.p.precio)}</b>${sent?'':`<button class="rm" data-rm="${esc(l.k)}" ${busy?'disabled':''}>Quitar</button>`}</div></div>`).join(''):'<p class="note">Tu pedido está vacío. Escoge tallas y cantidades en el catálogo: al agregarlas quedan apartadas para ti 15 minutos.</p>';
+  $('wa').href='https://wa.me/?text='+encodeURIComponent(orderText(src));
+  $('acts').hidden=!L.length;$('vaciar').hidden=!lines().length;
+  $('nuevo').hidden=!sent;$('dtitle').textContent=sent?'Pedido enviado':'Mi pedido';
   tick();
 }
 function tick(){
   const L=lines().length;
-  if(L&&!enviado){const r=vence-Date.now();
-    if(r<=0){toast('Pasaron 15 minutos: tus prendas se liberaron para otros clientes.');cart={};vence=0;save();refresh();return}
-    $('hold').textContent=`Te guardamos estas prendas ${mmss(r)} minutos. Envía el pedido antes de que se acabe el tiempo.`;
+  if(L){const r=vence-Date.now();
+    if(vence&&r<=0){toast('Pasaron 15 minutos: tus prendas se liberaron para otros clientes.');vence=0;sync();return}
+    $('hold').hidden=false;$('hold').textContent=`Te guardamos estas prendas ${mmss(r)} minutos. Envía el pedido antes de que se acabe el tiempo.`;
     $('ctimer').textContent=' · '+mmss(r);
-  }else if(L&&enviado){$('hold').textContent='Pedido enviado. Tus prendas quedan apartadas mientras el asesor lo confirma.';$('ctimer').textContent=''}
-  else $('ctimer').textContent='';
+  }else if(enviado){$('hold').hidden=false;$('hold').textContent='Pedido enviado. Tus prendas quedan apartadas mientras el asesor lo confirma.';$('ctimer').textContent=''}
+  else{$('hold').hidden=true;$('ctimer').textContent=''}
   for(const el of document.querySelectorAll('.rel')){const t=new Date(el.dataset.lib).getTime()-Date.now();el.textContent=t>0?'Se libera en '+mmss(t):''}
 }
 async function rpc(fn,args){if(!sb)return {error:'sin_conexion'};try{return await sb.rpc(fn,args)}catch(e){return {error:e}}}
-async function refresh(){
-  const {data,error}=await rpc('catalogo_disponible',{});
-  if(!error&&Array.isArray(data)){const m={};for(const r of data){(m[r.sku]=m[r.sku]||{})[r.talla]={d:r.disponible,libera:r.libera}}disp=m}
-  // mi reserva según el servidor
-  if(!enviado&&lines().length){const r=await rpc('catalogo_mis_reservas',{p_sesion:ses});
-    if(!r.error&&Array.isArray(r.data)){const held={};let mx=0;for(const x of r.data){held[x.sku+'|'+x.talla]=x.cantidad;mx=Math.max(mx,new Date(x.vence).getTime())}
-      let lost=false;for(const l of lines()){const k=l.p.sku+'|'+l.t;const h=held[k]||0;if(h<=0){delete cart[l.k];lost=true}else{held[k]=h}}
-      if(mx)vence=mx;if(lost)toast('Algunas prendas de tu pedido ya no estaban apartadas y se quitaron.');save()}}
+// El pedido siempre sale de lo que el servidor tiene apartado para esta persona
+async function sync(){
+  const [a,b]=await Promise.all([rpc('catalogo_disponible',{}),rpc('catalogo_mis_reservas',{p_sesion:ses})]);
+  if(!a.error&&Array.isArray(a.data)){const m={};for(const r of a.data){(m[r.sku]=m[r.sku]||{})[r.talla]={d:r.disponible,libera:r.libera}}disp=m}
+  if(!b.error&&Array.isArray(b.data)){const c={};let mx=0;for(const x of b.data){const id=paginaDe(x.sku,x.talla);if(!id)continue;const k=id+'|'+x.talla;c[k]=(c[k]||0)+x.cantidad;mx=Math.max(mx,new Date(x.vence).getTime())}cart=c;vence=mx}
   render();
 }
+function aviso(r,t){const d=r.data?.disponible;toast(r.error?'No hay conexión. Intenta de nuevo.':r.data?.error==='limite'?'Llegaste al máximo de prendas apartadas a la vez. Envía tu pedido primero.':`Talla ${t}: otro cliente acaba de apartarla${d!=null?'. Quedan '+d:''}.`)}
 async function apartar(p){
-  const sel=Object.entries(pick[p.id]||{}).filter(([t,q])=>q>0);if(!sel.length)return;
-  if(enviado){cart={};enviado=false}
-  let ok=0;
+  const sel=Object.entries(pick[p.id]||{}).filter(([t,q])=>q>0);if(!sel.length||busy)return;
+  busy=true;render();let ok=0;
+  if(!lines().length)enviado=null,ls.set('bk-enviado',null);
   for(const [t,q] of sel){
+    pagina[p.sku+'|'+t]=p.id;
     const r=await rpc('catalogo_reservar',{p_sesion:ses,p_sku:p.sku,p_talla:Number(t),p_cantidad:q,p_origen:pub});
-    if(r.error&&!sb){const k=p.id+'|'+t;cart[k]=(cart[k]||0)+q;ok+=q;continue}
-    if(r.data&&r.data.ok){const k=p.id+'|'+t;cart[k]=(cart[k]||0)+q;ok+=q;vence=new Date(r.data.vence).getTime()}
-    else{const d=r.data?.disponible;toast(r.data?.error==='limite'?'Llegaste al máximo de prendas apartadas a la vez. Envía tu pedido primero.':`Talla ${t}: otro cliente acaba de apartarla${d!=null?'. Quedan '+d:''}.`)}
+    if(r.data&&r.data.ok)ok+=q;else aviso(r,t);
   }
-  if(!vence)vence=Date.now()+15*60000;
-  pick[p.id]={};save();
+  ls.set('bk-pagina',pagina);pick[p.id]={};busy=false;
   if(ok)toast(`Apartamos ${ok} ${ok===1?'prenda':'prendas'} de ${p.nombre} ${p.color} por 15 minutos.`);
-  await refresh();
+  await sync();
 }
-async function confirmar(){if(enviado||!lines().length)return;enviado=true;save();await rpc('catalogo_confirmar',{p_sesion:ses,p_origen:pub});renderCart()}
+async function ajustar(k,q){
+  if(busy)return;const [id,t]=k.split('|');const p=byId[id];busy=true;
+  const antes=cart[k]||0;cart[k]=q;renderCart();
+  const r=await rpc('catalogo_ajustar',{p_sesion:ses,p_sku:p.sku,p_talla:Number(t),p_cantidad:q,p_origen:pub});
+  busy=false;
+  if(!(r.data&&r.data.ok)){cart[k]=antes;aviso(r,t)}else if(q===0)toast(`Quitamos ${p.nombre} ${p.color} talla ${t} de tu pedido.`);
+  await sync();
+}
+async function vaciar(){if(busy)return;busy=true;const L=lines();cart={};renderCart();for(const l of L)await rpc('catalogo_ajustar',{p_sesion:ses,p_sku:l.p.sku,p_talla:Number(l.t),p_cantidad:0,p_origen:pub});busy=false;toast('Vaciamos tu pedido y liberamos las prendas.');await sync()}
+async function confirmar(){if(!lines().length)return;enviado={...cart};ls.set('bk-enviado',enviado);const r=await rpc('catalogo_confirmar',{p_sesion:ses,p_origen:pub});await sync()}
+function abrir(){$('drawer').hidden=false;document.body.style.overflow='hidden';renderCart();$('back').focus();if(lines().length)rpc('catalogo_enviando',{p_sesion:ses,p_origen:pub})}
+function cerrar(){$('drawer').hidden=true;document.body.style.overflow='';$('opencart').focus()}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,a');if(!b)return;
   if(b.dataset.a){const p=byId[b.dataset.p],t=b.dataset.t;const left=libre(p,t);pick[p.id]=pick[p.id]||{};let q=pick[p.id][t]||0;q=b.dataset.a==='+'?Math.min(left,q+1):Math.max(0,q-1);pick[p.id][t]=q;refreshCard(p)}
-  else if(b.dataset.add){b.disabled=true;apartar(byId[b.dataset.add])}
-  else if(b.dataset.rm){const [id,t]=b.dataset.rm.split('|');delete cart[b.dataset.rm];save();rpc('catalogo_liberar',{p_sesion:ses,p_sku:byId[id].sku,p_talla:Number(t)}).then(refresh);render()}
+  else if(b.dataset.add){apartar(byId[b.dataset.add])}
+  else if(b.dataset.q){const k=b.dataset.k;ajustar(k,Math.max(0,(cart[k]||0)+(b.dataset.q==='+'?1:-1)))}
+  else if(b.dataset.rm){ajustar(b.dataset.rm,0)}
+  else if(b.id==='vaciar'){vaciar()}
   else if(b.id==='t-nino'||b.id==='t-nina'){g=b.id.slice(2);render();scrollTo({top:0})}
-  else if(b.id==='opencart'){$('drawer').hidden=false;renderCart();if(lines().length&&!enviado)rpc('catalogo_enviando',{p_sesion:ses,p_origen:pub})}
-  else if(b.id==='closecart'){$('drawer').hidden=true}
-  else if(b.id==='nuevo'){cart={};vence=0;enviado=false;save();render()}
-  else if(b.id==='copy'){if(!lines().length)return;navigator.clipboard?.writeText(orderText()).then(()=>{toast('Pedido copiado. Pégalo en el chat de tu asesor.');confirmar()},()=>toast('No se pudo copiar. Usa el botón de WhatsApp.'))}
-  else if(b.id==='wa'){if(!lines().length){e.preventDefault();toast('Agrega prendas antes de enviar el pedido.');return}confirmar()}
+  else if(b.id==='opencart'){abrir()}
+  else if(b.id==='closecart'||b.id==='back'){cerrar()}
+  else if(b.id==='nuevo'){enviado=null;ls.set('bk-enviado',null);renderCart();cerrar()}
+  else if(b.id==='copy'){const src=showing();if(!lines(src).length)return;navigator.clipboard?.writeText(orderText(src)).then(()=>{toast('Pedido copiado. Pégalo en el chat de tu asesor.');confirmar()},()=>toast('No se pudo copiar. Usa el botón de WhatsApp.'))}
+  else if(b.id==='wa'){if(!lines(showing()).length){e.preventDefault();toast('Agrega prendas antes de enviar el pedido.');return}confirmar()}
   else if(b.id==='pdf'){makePdf()}
-  else if(b.id==='share'){if(!lines().length){toast('Agrega prendas antes de compartir.');return}navigator.share({title:'Pedido Bentley Kids',text:orderText()}).then(confirmar).catch(()=>{})}
+  else if(b.id==='share'){const src=showing();if(!lines(src).length){toast('Agrega prendas antes de compartir.');return}navigator.share({title:'Pedido Bentley Kids',text:orderText(src)}).then(confirmar).catch(()=>{})}
 });
-$('drawer').addEventListener('click',e=>{if(e.target.id==='drawer')$('drawer').hidden=true});
+$('drawer').addEventListener('click',e=>{if(e.target.id==='drawer')cerrar()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden)cerrar()});
 function refreshCard(p){const el=$('c-'+p.id);if(el){const n=document.createElement('div');n.innerHTML=card(p);el.replaceWith(n.firstElementChild)}}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('toasts').append(d);while($('toasts').children.length>3)$('toasts').firstChild.remove();setTimeout(()=>d.remove(),6000)}
 $('foot').textContent=`Inventario actualizado el ${D.meta.actualizado}. Las tallas disponibles de hoy están debajo de cada página. Al agregar prendas al pedido quedan apartadas 15 minutos. Precios mayoristas por unidad, IVA incluido. Disponibilidad sujeta a confirmación del asesor.`;
 if(navigator.share)$('share').hidden=false;
 
 async function makePdf(){
-  const L=lines();if(!L.length){toast('Agrega prendas antes de descargar el pedido.');return}
+  const src=showing();const L=lines(src);if(!L.length){toast('Agrega prendas antes de descargar el pedido.');return}
   const {jsPDF}=window.jspdf||{};if(!jsPDF){toast('La descarga no está disponible. Usa WhatsApp o copia el pedido.');return}
   const doc=new jsPDF({unit:'mm',format:'a4'});let y=20;
   doc.setFontSize(18);doc.text('Pedido mayorista Bentley Kids',15,y);y+=8;doc.setFontSize(10);doc.text(new Date().toLocaleString('es-CO'),15,y);y+=10;
@@ -274,16 +304,15 @@ async function makePdf(){
   y+=4;doc.setFontSize(13);doc.text(`Total: ${u} prendas — ${fmt(tot)} (IVA incluido)`,15,y);y+=8;doc.setFontSize(9);doc.text('Disponibilidad sujeta a confirmación del asesor.',15,y);
   doc.save('pedido-bentley-kids.pdf');confirmar();
 }
-// avisos en vivo: solo eventos reales de otros clientes
 const msg=ev=>ev.tipo==='seleccionando'?`Alguien está apartando ${ev.producto}`:ev.tipo==='enviando'?'Alguien está a punto de enviar su pedido':ev.tipo==='pedido'?`Alguien acaba de pedir ${ev.cantidad} ${ev.producto}`:'';
 let ultimo=0;
 if(sb){
-  sb.channel('catalogo-eventos').on('postgres_changes',{event:'INSERT',schema:'public',table:'catalogo_eventos'},({new:ev})=>{if(ev&&ev.id>ultimo){ultimo=ev.id;if(ev.origen!==pub){const m=msg(ev);if(m)toast(m)}refresh()}}).subscribe();
+  sb.channel('catalogo-eventos').on('postgres_changes',{event:'INSERT',schema:'public',table:'catalogo_eventos'},({new:ev})=>{if(ev&&ev.id>ultimo){ultimo=ev.id;if(ev.origen!==pub){const m=msg(ev);if(m)toast(m)}if(!busy)sync()}}).subscribe();
   sb.from('catalogo_eventos').select('id').order('id',{ascending:false}).limit(1).then(({data})=>{if(data&&data[0])ultimo=Math.max(ultimo,data[0].id)});
 }
-render();refresh();
-setInterval(tick,1000);setInterval(refresh,30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+render();sync();
+setInterval(tick,1000);setInterval(()=>{if(!busy)sync()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy)sync()});
 }
 }
 </script>
