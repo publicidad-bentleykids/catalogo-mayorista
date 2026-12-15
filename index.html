@@ -175,6 +175,13 @@ const ck={get(k){const m=document.cookie.match(new RegExp('(?:^|; )'+k+'=([^;]*)
 function huella(k,crear){let v=ls.get(k,null)||ck.get(k);if(!v||!/^[A-Za-z0-9]{8,64}$/.test(v))v=crear();ls.set(k,v);ck.set(k,v);return v}
 const ses=huella('bk-ses',()=>(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/-/g,''));
 const pub=huella('bk-pub',()=>Math.random().toString(36).slice(2,12)+Date.now().toString(36));
+let asesor=null;
+const asesoresListo=fetch('data/asesores.json').then(r=>r.json()).then(j=>{
+  const A=j.asesores||{};let k=new URLSearchParams(location.search).get('a');
+  if(k){k=k.toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,40);if(A[k])ls.set('bk-asesor',k)}
+  const s=ls.get('bk-asesor',null);if(s&&A[s]&&/^\d{8,15}$/.test(String(A[s].tel||'')))asesor={clave:s,nombre:A[s].nombre||'tu asesor',tel:String(A[s].tel)};
+  if(asesor)renderCart();
+}).catch(()=>{});
 let g='nino';
 const byId=Object.fromEntries(P.map(p=>[p.id,p]));
 let pagina=ls.get('bk-pagina',{});    // "sku|talla" -> id de la página desde donde se apartó
@@ -240,7 +247,8 @@ function renderCart(){
   $('lines').innerHTML=L.length?L.map(l=>`<div class="ln"><img src="img/${esc(base(l.p))}-480.webp" width="56" height="79" alt=""><div><b>${esc(l.p.nombre)}</b><small>${esc(l.p.color)} · talla ${esc(l.t)} · ${fmt(l.p.precio)} c/u</small>
     ${sent?`<small>${l.q} ${l.q===1?'prenda':'prendas'}</small>`:`<div class="step lnq"><button data-q="-" data-k="${esc(l.k)}" aria-label="Una menos" ${busy?'disabled':''}>−</button><span>${l.q}</span><button data-q="+" data-k="${esc(l.k)}" aria-label="Una más" ${busy||libre(l.p,l.t)<=0?'disabled':''}>+</button></div>`}</div>
     <div class="lnr"><b>${fmt(l.q*l.p.precio)}</b>${sent?'':`<button class="rm" data-rm="${esc(l.k)}" ${busy?'disabled':''}>Quitar</button>`}</div></div>`).join(''):'<p class="note">Tu pedido está vacío. Escoge tallas y cantidades en el catálogo: al agregarlas quedan apartadas para ti 15 minutos.</p>';
-  $('wa').href='https://wa.me/?text='+encodeURIComponent(orderText(src));
+  $('wa').href='https://wa.me/'+(asesor?asesor.tel:'')+'?text='+encodeURIComponent(orderText(src));
+  $('wa').textContent=asesor?'Enviar a '+asesor.nombre+' por WhatsApp':'Enviar por WhatsApp';
   $('acts').hidden=!L.length;$('vaciar').hidden=!lines().length;
   $('nuevo').hidden=!sent;$('dtitle').textContent=sent?'Pedido enviado':'Mi pedido';
   tick();

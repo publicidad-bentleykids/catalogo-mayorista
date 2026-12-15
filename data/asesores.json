@@ -1,0 +1,4 @@
+{
+  "_leeme": "Un asesor por entrada. La clave es la que va en el link: /?a=clave. tel va con indicativo y sin signos (ej. 573001234567). Mientras no haya asesores, el botón abre WhatsApp para que el cliente escoja el chat.",
+  "asesores": {}
+}
