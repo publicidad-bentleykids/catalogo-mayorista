@@ -1,4 +1,4 @@
-name: Recortar productos nuevos
+name: Recortar productos
 
 on:
   schedule:
@@ -12,26 +12,51 @@ permissions:
 jobs:
   recortar:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install rembg onnxruntime pillow numpy requests
-      - id: rec
-        run: python tools/recortar.py --max 90
-      - name: Guardar recortes nuevos y republicar
+      - run: pip install rembg onnxruntime pillow numpy requests scipy
+      - run: python tools/recortar.py --shard ${{ matrix.parte }}/4 --parcial parcial-${{ matrix.parte }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parte-${{ matrix.parte }}
+          path: |
+            parcial-${{ matrix.parte }}.json
+            img/nuevos/*.webp
+          retention-days: 1
+
+  publicar:
+    needs: recortar
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: partes
+      - name: Juntar, guardar y republicar
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          python3 - <<'PY'
+          import json, glob, shutil, os
+          man = json.load(open("data/recortes.json")) if os.path.exists("data/recortes.json") else {}
+          for f in glob.glob("partes/*/parcial-*.json"): man.update(json.load(open(f)))
+          for f in glob.glob("partes/*/img/nuevos/*.webp"): shutil.copy(f, "img/nuevos/")
+          json.dump(man, open("data/recortes.json", "w"), separators=(",", ":"), sort_keys=True)
+          PY
           git config user.name "catalogo-bot"
           git config user.email "catalogo-bot@users.noreply.github.com"
           git add img/nuevos data/recortes.json
-          if git diff --cached --quiet; then echo "Sin productos nuevos"; exit 0; fi
-          git commit -m "Recortes de productos nuevos"
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -m "Recortes de productos"
           git pull --rebase
           git push
           gh workflow run pages.yml
-          # si quedaron productos sin recortar, se vuelve a lanzar solo
-          if [ "${{ steps.rec.outputs.quedan }}" != "0" ]; then gh workflow run recortes.yml; fi
