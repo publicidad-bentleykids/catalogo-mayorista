@@ -119,7 +119,7 @@ radial-gradient(70cqw 80cqw at var(--lz,70%) 62%,#1d5a3a,transparent 70%),linear
 .pv .rfb{font-family:"Bebas Neue",Impact,sans-serif;font-size:3.1cqw;letter-spacing:.08em;color:#e6c47b;border:.25cqw solid rgba(230,196,123,.7);border-radius:99px;padding:.4cqw 2.2cqw;align-self:flex-start;margin-top:1.6cqw}
 .pv h3{text-shadow:0 .2cqw 1cqw rgba(0,30,15,.65)}
 .pv h3{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:10.8cqw;line-height:.92;text-transform:uppercase;margin:0;color:#fff;overflow-wrap:anywhere}
-.pv.largo h3{font-size:8.6cqw}.pv.xl h3{font-size:7.6cqw}.pv.xxl h3{font-size:6.6cqw}
+.pv.largo h3{font-size:8.6cqw}.pv.xl h3{font-size:7.4cqw}.pv.xxl h3{font-size:6.2cqw}
 .pv .co{font-family:"Bebas Neue",Impact,sans-serif;font-size:6cqw;line-height:1;text-transform:uppercase;color:#e6c47b;margin-top:.6cqw;letter-spacing:.04em}
 .pv .reg{height:.3cqw;width:14cqw;background:#e6c47b;margin:2cqw 0 .6cqw}
 .pv .fila{display:grid;grid-template-columns:6.6cqw minmax(0,1fr);gap:2.2cqw;align-items:center;margin-top:2cqw}
@@ -278,7 +278,7 @@ function colocar(c,lado,tb,pies){
 }
 function vivo(p){
   const ts=tallasDe(p),c=p.cut,pies=c.pies!==false;
-  const lw=Math.max(...p.nombre.split(/\s+/).map(w=>w.length));const cl=lw>=12?'xxl':lw>=10?'xl':(lw>=9||(p.nombre+' '+p.color).length>20)?'largo':'';
+  const lw=Math.max(...p.nombre.split(/\s+/).map(w=>w.length));const cl=lw>=11?'xxl':lw>=9?'xl':(lw>=9||(p.nombre+' '+p.color).length>20)?'largo':'';
   const fs={xxl:6.6,xl:7.6,largo:8.6,'':10.8}[cl];
   const tb=altoTexto(p,fs,!!p.frase||!!p.fref,!!p.tela);
   let lado=p.lado,Lp;
