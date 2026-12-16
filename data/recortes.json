@@ -1,4 +1,19 @@
 {
+"abrigo-acolchado-capucha-nino-frozen--azul-oscuro": {
+"h": 1000,
+"pies": true,
+"w": 359
+},
+"abrigo-acolchado-capucha-nino-frozen--beige": {
+"h": 1000,
+"pies": false,
+"w": 577
+},
+"abrigo-acolchado-capucha-nino-frozen--negro": {
+"h": 1000,
+"pies": true,
+"w": 351
+},
 "abrigo-frozen-nina--azul-oscuro": {
 "h": 1000,
 "pies": true,
@@ -73,6 +88,11 @@
 "h": 1000,
 "pies": false,
 "w": 605
+},
+"beisbolera-oversized-nina--negro": {
+"h": 1000,
+"pies": false,
+"w": 492
 },
 "blazer-donatella-nina--camel": {
 "h": 1000,
@@ -154,6 +174,41 @@
 "pies": false,
 "w": 503
 },
+"blusa-mawi--azul-bebe": {
+"h": 1000,
+"pies": false,
+"w": 527
+},
+"blusa-mawi--beige": {
+"h": 1000,
+"pies": false,
+"w": 539
+},
+"blusa-mawi--marfil": {
+"h": 1000,
+"pies": false,
+"w": 660
+},
+"blusa-mawi--negro": {
+"h": 1000,
+"pies": false,
+"w": 493
+},
+"blusa-mawi--rosa": {
+"h": 1000,
+"pies": false,
+"w": 431
+},
+"bomper-spring--marfil": {
+"h": 787,
+"pies": false,
+"w": 500
+},
+"bomper-spring--negro": {
+"h": 958,
+"pies": false,
+"w": 629
+},
 "buzo-capota-estampado-it-s-funny--gris-oscuro": {
 "h": 754,
 "pies": true,
@@ -164,6 +219,21 @@
 "pies": false,
 "w": 395
 },
+"buzo-naimoli--beige": {
+"h": 1000,
+"pies": false,
+"w": 499
+},
+"buzo-naimoli--marfil": {
+"h": 902,
+"pies": false,
+"w": 479
+},
+"buzo-naimoli--marron": {
+"h": 1000,
+"pies": false,
+"w": 501
+},
 "buzo-pupa--beige": {
 "h": 785,
 "pies": true,
@@ -173,6 +243,11 @@
 "h": 1000,
 "pies": true,
 "w": 398
+},
+"buzo-rangland-horse-commitee--azul-oscuro": {
+"h": 1000,
+"pies": false,
+"w": 630
 },
 "buzo-rangland-nashville-ninas-bentleykids--beige": {
 "h": 1000,
@@ -304,6 +379,31 @@
 "pies": false,
 "w": 482
 },
+"camisa-trench--azul-oscuro": {
+"h": 1000,
+"pies": false,
+"w": 675
+},
+"camisa-trench--beige": {
+"h": 1000,
+"pies": false,
+"w": 483
+},
+"camisa-trench--camel": {
+"h": 1000,
+"pies": false,
+"w": 490
+},
+"camisa-trench--negro": {
+"h": 1000,
+"pies": false,
+"w": 545
+},
+"camisa-trench--verde-militar": {
+"h": 1000,
+"pies": false,
+"w": 352
+},
 "camisa-underground--blanco": {
 "h": 1000,
 "pies": false,
@@ -349,6 +449,11 @@
 "pies": false,
 "w": 363
 },
+"camiseta-bk-basica-ninos--negro": {
+"h": 1000,
+"pies": true,
+"w": 339
+},
 "camiseta-cherry--blanco": {
 "h": 1000,
 "pies": false,
@@ -388,6 +493,11 @@
 "h": 1000,
 "pies": false,
 "w": 542
+},
+"camiseta-crop-top-bk-animal-print-camel--animal-print": {
+"h": 1000,
+"pies": false,
+"w": 596
 },
 "camiseta-fresita--marfil": {
 "h": 1000,
@@ -519,10 +629,20 @@
 "pies": false,
 "w": 481
 },
+"camiseta-trufa--beige": {
+"h": 1000,
+"pies": false,
+"w": 557
+},
 "camiseta-trufa--marfil": {
 "h": 858,
 "pies": false,
 "w": 555
+},
+"camiseta-trufa--negro": {
+"h": 1000,
+"pies": false,
+"w": 429
 },
 "camison-berlin-nina-bentleykids--camel": {
 "h": 1000,
@@ -569,6 +689,21 @@
 "pies": true,
 "w": 336
 },
+"camison-escoces-nina--azul-oscuro": {
+"h": 1000,
+"pies": true,
+"w": 566
+},
+"camison-escoces-nina--camel": {
+"h": 1000,
+"pies": false,
+"w": 414
+},
+"camison-escoces-nina--gris": {
+"h": 1000,
+"pies": false,
+"w": 551
+},
 "camison-escoses-nino--azul-oscuro": {
 "h": 1000,
 "pies": false,
@@ -604,6 +739,26 @@
 "pies": false,
 "w": 493
 },
+"cazadora-animalitos-perros-dormidos--perros-dormidos": {
+"h": 1000,
+"pies": false,
+"w": 377
+},
+"chaleco-ovejero-nina-bentleykids--negro": {
+"h": 1000,
+"pies": false,
+"w": 661
+},
+"chaleco-ovejero-nina-bentleykids--rosa": {
+"h": 1000,
+"pies": false,
+"w": 598
+},
+"chaleco-ovejero-nino-1--marfil": {
+"h": 1000,
+"pies": false,
+"w": 542
+},
 "chaleco-puffy-nina-bentley-kids--blanco": {
 "h": 991,
 "pies": false,
@@ -628,6 +783,51 @@
 "h": 1000,
 "pies": false,
 "w": 398
+},
+"chaleco-rogger--azul-bebe": {
+"h": 1000,
+"pies": false,
+"w": 535
+},
+"chaleco-rogger--gris-claro": {
+"h": 1000,
+"pies": false,
+"w": 388
+},
+"chaleco-rogger--verde-pino": {
+"h": 1000,
+"pies": false,
+"w": 531
+},
+"chaqueta-bombon--camel": {
+"h": 951,
+"pies": true,
+"w": 403
+},
+"chaqueta-bombon--lila": {
+"h": 1000,
+"pies": false,
+"w": 456
+},
+"chaqueta-bombon--marfil": {
+"h": 408,
+"pies": true,
+"w": 822
+},
+"chaqueta-bombon--negro": {
+"h": 976,
+"pies": true,
+"w": 448
+},
+"chaqueta-bombon--rosa": {
+"h": 1000,
+"pies": false,
+"w": 540
+},
+"chaqueta-bombon--verde-limon": {
+"h": 1000,
+"pies": true,
+"w": 411
 },
 "chaqueta-burbujas-nino--azul-oscuro": {
 "h": 1000,
@@ -713,6 +913,26 @@
 "h": 1000,
 "pies": true,
 "w": 395
+},
+"chaqueta-oversized-tiramisu-nina-bentleykids--azul-bebe": {
+"h": 1000,
+"pies": false,
+"w": 553
+},
+"chaqueta-oversized-tiramisu-nina-bentleykids--camel": {
+"h": 1000,
+"pies": false,
+"w": 553
+},
+"chaqueta-oversized-tiramisu-nina-bentleykids--fucsia": {
+"h": 1000,
+"pies": false,
+"w": 553
+},
+"chaqueta-oversized-tiramisu-nina-bentleykids--negro": {
+"h": 1000,
+"pies": false,
+"w": 553
 },
 "chaqueta-piloto-pancake--azul-oscuro": {
 "h": 1000,
@@ -894,6 +1114,26 @@
 "pies": false,
 "w": 409
 },
+"conjunto-chilly-nino-bentleykids--beige": {
+"h": 1000,
+"pies": true,
+"w": 399
+},
+"conjunto-chilly-nino-bentleykids--gris": {
+"h": 1000,
+"pies": true,
+"w": 371
+},
+"conjunto-chilly-nino-bentleykids--marfil": {
+"h": 1000,
+"pies": true,
+"w": 346
+},
+"conjunto-chilly-nino-bentleykids--negro": {
+"h": 1000,
+"pies": true,
+"w": 399
+},
 "conjunto-dakota--beige": {
 "h": 1000,
 "pies": true,
@@ -974,6 +1214,21 @@
 "pies": true,
 "w": 309
 },
+"conjunto-rocket-1--gris-claro": {
+"h": 1000,
+"pies": true,
+"w": 334
+},
+"conjunto-rocket-1--negro": {
+"h": 1000,
+"pies": true,
+"w": 328
+},
+"conjunto-rocket-1--vinotinto": {
+"h": 1000,
+"pies": true,
+"w": 623
+},
 "conjunto-solumun-nina--marfil": {
 "h": 1000,
 "pies": true,
@@ -998,6 +1253,36 @@
 "h": 1000,
 "pies": true,
 "w": 359
+},
+"conjunto-trendy--marfil": {
+"h": 1000,
+"pies": true,
+"w": 363
+},
+"conjunto-trendy--negro": {
+"h": 1000,
+"pies": false,
+"w": 458
+},
+"conjunto-trendy--verde-militar": {
+"h": 1000,
+"pies": true,
+"w": 370
+},
+"conjunto-trenzas--avena": {
+"h": 1000,
+"pies": true,
+"w": 347
+},
+"conjunto-trenzas--azul-bebe": {
+"h": 1000,
+"pies": true,
+"w": 347
+},
+"conjunto-trenzas--negro": {
+"h": 1000,
+"pies": true,
+"w": 408
 },
 "crop-top-milu--azul-bebe": {
 "h": 1000,
@@ -1033,6 +1318,36 @@
 "h": 1000,
 "pies": false,
 "w": 680
+},
+"falda-escoces--beige": {
+"h": 1000,
+"pies": false,
+"w": 435
+},
+"falda-escoces--gris-escoses": {
+"h": 982,
+"pies": false,
+"w": 517
+},
+"falda-escoces--negro": {
+"h": 754,
+"pies": false,
+"w": 340
+},
+"falda-gaby-nina-fluida-bentleykids--beige": {
+"h": 861,
+"pies": false,
+"w": 373
+},
+"falda-gaby-nina-fluida-bentleykids--lila": {
+"h": 866,
+"pies": false,
+"w": 548
+},
+"falda-gaby-nina-fluida-bentleykids--negro": {
+"h": 1000,
+"pies": false,
+"w": 576
 },
 "gabardina-luxor-nina--azul-oscuro": {
 "h": 1000,
@@ -1279,6 +1594,31 @@
 "pies": true,
 "w": 533
 },
+"pantalon-ariel--beige": {
+"h": 1000,
+"pies": true,
+"w": 317
+},
+"pantalon-ariel--marfil": {
+"h": 1000,
+"pies": true,
+"w": 437
+},
+"pantalon-campana-nina-retro-bentleykids--beige": {
+"h": 932,
+"pies": true,
+"w": 346
+},
+"pantalon-campana-nina-retro-bentleykids--camel": {
+"h": 930,
+"pies": true,
+"w": 338
+},
+"pantalon-campana-nina-retro-bentleykids--negro": {
+"h": 1000,
+"pies": true,
+"w": 365
+},
 "pantalon-chicago-copia--azul-oscuro": {
 "h": 1000,
 "pies": true,
@@ -1344,6 +1684,21 @@
 "pies": true,
 "w": 668
 },
+"pantalon-drill-bota-ancha--beige": {
+"h": 1000,
+"pies": false,
+"w": 383
+},
+"pantalon-drill-bota-ancha--lila": {
+"h": 1000,
+"pies": true,
+"w": 412
+},
+"pantalon-drill-bota-ancha--negro": {
+"h": 921,
+"pies": true,
+"w": 686
+},
 "pantalon-en-drill-copia--azul-cielo": {
 "h": 1000,
 "pies": true,
@@ -1368,6 +1723,11 @@
 "h": 1000,
 "pies": true,
 "w": 336
+},
+"pantalon-kenia--camel": {
+"h": 910,
+"pies": true,
+"w": 680
 },
 "pantalon-rave-nina--beige": {
 "h": 1000,
@@ -1454,6 +1814,86 @@
 "pies": false,
 "w": 405
 },
+"set-franky-ninos-bentleykids--avena": {
+"h": 1000,
+"pies": false,
+"w": 450
+},
+"set-franky-ninos-bentleykids--gris-oscuro": {
+"h": 1000,
+"pies": true,
+"w": 347
+},
+"set-franky-ninos-bentleykids--marfil": {
+"h": 1000,
+"pies": true,
+"w": 412
+},
+"set-fresh--beige": {
+"h": 987,
+"pies": false,
+"w": 487
+},
+"set-fresh--marfil": {
+"h": 1000,
+"pies": false,
+"w": 431
+},
+"top-tiras--beige": {
+"h": 1000,
+"pies": false,
+"w": 525
+},
+"top-tiras--fucsia": {
+"h": 1000,
+"pies": false,
+"w": 528
+},
+"top-tiras--marfil": {
+"h": 1000,
+"pies": false,
+"w": 488
+},
+"top-tiras--marron": {
+"h": 1000,
+"pies": false,
+"w": 345
+},
+"top-tiras--negro": {
+"h": 1000,
+"pies": false,
+"w": 526
+},
+"top-tiras--peach": {
+"h": 1000,
+"pies": false,
+"w": 565
+},
+"torero-azul-bebe-nina--avena": {
+"h": 1000,
+"pies": true,
+"w": 565
+},
+"torero-azul-bebe-nina--azul-bebe": {
+"h": 1000,
+"pies": false,
+"w": 477
+},
+"torero-azul-bebe-nina--lila": {
+"h": 1000,
+"pies": true,
+"w": 476
+},
+"torero-azul-bebe-nina--negro": {
+"h": 1000,
+"pies": true,
+"w": 418
+},
+"torero-azul-bebe-nina--rojo": {
+"h": 1000,
+"pies": true,
+"w": 346
+},
 "torero-pili-nino--blanco": {
 "h": 1000,
 "pies": false,
@@ -1483,6 +1923,16 @@
 "h": 1000,
 "pies": true,
 "w": 313
+},
+"vestido-soul--beige": {
+"h": 1000,
+"pies": true,
+"w": 283
+},
+"vestido-soul--negro": {
+"h": 920,
+"pies": true,
+"w": 324
 },
 "vestido-venecia--azul-bebe": {
 "h": 1000,
