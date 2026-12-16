@@ -9,7 +9,7 @@ import numpy as np
 from scipy import ndimage as ndi
 from rembg import remove, new_session
 
-VERSION = 4          # subir este numero fuerza a recortar de nuevo todo con el proceso mejorado
+VERSION = 5          # subir este numero fuerza a recortar de nuevo todo con el proceso mejorado
 MODELO = "birefnet-general-lite"
 SB = "https://gnlnvbwqfjhxjqgkxjii.supabase.co"
 KEY = "sb_publishable_yvN7clQj1QH9Jyl5oQtXmA_K_O0ZLpT"  # publica por diseno
@@ -17,6 +17,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(RAIZ, "img", "nuevos"); os.makedirs(OUT, exist_ok=True)
 MAN = os.path.join(RAIZ, "data", "recortes.json")
 BANDAS = 24
+REM_MAX = 0.004   # si el modelo de personas quitaria mas de esto, puede estar cortando un bolso u objeto: se deja el recorte original
 AJ = os.path.join(RAIZ, "tools", "ajustes.json")   # arreglos manuales por imagen: {"id": {"borrar":[{"poly":[[x%,y%],..],"modo":"todo|claro|oscuro|color","rgb":[r,g,b],"tol":70}], "foto":"url"}}
 AJUSTES = json.load(open(AJ)) if os.path.exists(AJ) else {}
 
@@ -46,12 +47,14 @@ def procesar(im, sesion, persona=None):
     a_ = np.array(o)[:, :, 3] > 40
     fuera = a_ & ~ndi.binary_dilation(hm, iterations=40)
     extra = float(fuera.sum()) / max(1, int(a_.sum()))
-    usar = persona if persona is not None else (extra < 0.008 and hm.sum() > 0.02 * hm.size)
+    # fraccion del recorte que el modelo de personas QUITARIA (bolsos, sillas, lamparas, y tambien cabello fino)
+    rem = float((a_ & ~ndi.binary_dilation(hm, iterations=7)).sum()) / max(1, int(a_.sum()))
+    usar = persona if persona is not None else (rem < REM_MAX and hm.sum() > 0.02 * hm.size)
     if usar:
         hmask = ndi.gaussian_filter(ndi.binary_dilation(hm, iterations=7).astype(float), 2)
         arr0 = np.array(o); arr0[:, :, 3] = (arr0[:, :, 3].astype(float) * np.clip(hmask * 1.6, 0, 1)).astype(np.uint8)
         o = Image.fromarray(arr0, 'RGBA')
-    procesar.info = {"extra": round(extra, 4), "persona": bool(usar)}
+    procesar.info = {"extra": round(extra, 4), "rem": round(rem, 4), "persona": bool(usar)}
     arr = np.array(o); a = arr[:, :, 3]
     m = a > 40
     # 1) borra manchas sueltas del fondo (bombillos, objetos): solo se queda con lo grande
@@ -176,6 +179,7 @@ if __name__ == "__main__":
             if caja:
                 W_, H_ = im.size; im = im.crop((int(caja[0] * W_), int(caja[1] * H_), int(caja[2] * W_), int(caja[3] * H_)))
             o, pies = procesar(im, sesion, AJUSTES.get(pid, {}).get('persona'))
+            if "--medir" in sys.argv: print("MEDIDA", pid, procesar.info); continue
             o = aplicar_ajustes(o, AJUSTES.get(pid))
             o.save(f, "WEBP", quality=86, method=6)
             izq, der = contorno(o)
