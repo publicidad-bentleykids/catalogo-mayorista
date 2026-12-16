@@ -107,9 +107,8 @@ radial-gradient(70cqw 80cqw at var(--lz,70%) 62%,#1d5a3a,transparent 70%),linear
 .pv::after{content:"";position:absolute;inset:3.2cqw;border:.35cqw solid rgba(226,190,117,.55);border-radius:1.2cqw;pointer-events:none;z-index:4}
 .pv.der{--lz:28%}.pv.izq{--lz:72%}
 .pv .su{position:absolute;z-index:2;filter:drop-shadow(0 1.2cqw 2cqw rgba(0,0,0,.4));display:block;max-width:none;background:none;aspect-ratio:auto}
-.pv.izq .su{right:6cqw}.pv.der .su{left:6cqw}
 .pv .sh{position:absolute;z-index:1;bottom:5.2cqw;height:5cqw;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent);border-radius:50%}
-.pv.izq .sh{right:4cqw}.pv.der .sh{left:4cqw}
+
 .pv .tx{position:absolute;top:13cqw;width:35cqw;z-index:3;display:flex;flex-direction:column;gap:1.6cqw}
 .pv.izq .tx{left:8cqw}.pv.der .tx{right:8cqw}
 .cats{display:flex;gap:8px;overflow-x:auto;padding-block:10px;position:sticky;top:var(--hh,58px);z-index:15;background:var(--bg);scrollbar-width:none;border-bottom:1px solid var(--line)}
@@ -253,18 +252,25 @@ function altoTexto(p,fs,tieneFrase,tieneTela){
 // Busca el tamaño más grande posible del niño sin tocar el texto, el logo ni el sello (usa la silueta guardada por franjas)
 function colocar(c,lado,tb,pies){
   const bot=pies?9:3.6,Hmax=PH-10-bot,B=c.i.length;
-  for(let H=Hmax;H>=40;H-=1){
-    const W=H*c.w/c.h;if(W>88)continue;
-    const top=PH-bot-H;let ok=true;
-    for(let k=0;k<B&&ok;k++){
+  const cabe=(W,H,left)=>{   // ¿con el niño en esa posición se toca el texto, el logo o el sello?
+    const top=PH-bot-H;
+    for(let k=0;k<B;k++){
       const i=c.i[k],d=c.d[k];if(i<0)continue;
       const y0=top+k*H/B,y1=y0+H/B,tx=y1>13&&y0<tb+3,ab=y1>PH-39&&y0<PH-7;
-      if(lado==='izq'){const xl=94-W+i/1000*W;if((tx&&xl<47)||(ab&&xl<29))ok=false}
-      else{const xr=6+d/1000*W;if((tx&&xr>53)||(ab&&xr>71))ok=false}
+      if(lado==='izq'){const xl=left+i/1000*W;if((tx&&xl<47)||(ab&&xl<29))return false}
+      else{const xr=left+d/1000*W;if((tx&&xr>53)||(ab&&xr>71))return false}
     }
-    if(ok)return{H,W,bot};
+    return true;
+  };
+  const centro=lado==='izq'?70.5:29.5;           // centro de la franja libre junto al texto
+  for(let H=Hmax;H>=40;H-=1){
+    const W=H*c.w/c.h;if(W>88)continue;
+    const lo=6,hi=94-W;if(hi<lo)continue;
+    let mejor=null,dm=1e9;
+    for(let left=lo;left<=hi+.001;left+=1){if(!cabe(W,H,left))continue;const dd=Math.abs(left+W/2-centro);if(dd<dm){dm=dd;mejor=left}}
+    if(mejor!=null)return{H,W,bot,left:mejor};
   }
-  const H=40;return{H,W:H*c.w/c.h,bot};
+  const H=40,W=H*c.w/c.h;return{H,W,bot,left:lado==='izq'?94-W:6};
 }
 function vivo(p){
   const ts=tallasDe(p),c=p.cut,pies=c.pies!==false;
@@ -275,14 +281,14 @@ function vivo(p){
   if(c.i&&c.i.length){
     const A=colocar(c,'izq',tb,pies),B=colocar(c,'der',tb,pies);
     lado=Math.abs(A.H-B.H)<4?p.lado:(A.H>B.H?'izq':'der');Lp=lado==='izq'?A:B;
-  }else{const bot=pies?9:3.6,H=Math.min(PH-10-bot,50*c.h/c.w);Lp={H,W:H*c.w/c.h,bot}}
-  const {H,W,bot}=Lp;
+  }else{const bot=pies?9:3.6,H=Math.min(PH-10-bot,50*c.h/c.w),W=H*c.w/c.h;Lp={H,W,bot,left:lado==='izq'?94-W:6}}
+  const {H,W,bot,left}=Lp;
   return `<div class="pv${cl?' '+cl:''} ${lado}"><div class="tx"><h3>${esc(p.nombre)}</h3><div class="co">${esc(p.color)}</div><div class="reg"></div>
   ${p.frase?`<div class="fila">${ICO.cam}<span>${esc(p.frase)}</span></div>`:''}
   <div class="fila">${ICO.reg}<span>Tallas<br>${esc(ts.join('-'))}</span></div>
   ${p.tela?`<div class="fila">${ICO.tela}<span>${esc(p.tela)}</span></div>`:''}</div>
-  ${pies?`<span class="sh" style="width:${(W*.9).toFixed(1)}cqw"></span>`:''}
-  <img class="su" src="img/nuevos/${esc(p.id)}.webp?v=${c.v||1}" style="width:${W.toFixed(1)}cqw;height:${H.toFixed(1)}cqw;bottom:${bot}cqw" width="${c.w}" height="${c.h}" loading="lazy" decoding="async" alt="${esc(p.nombre+' '+p.color)}">
+  ${pies?`<span class="sh" style="width:${(W*.9).toFixed(1)}cqw;left:${(left+W*.05).toFixed(1)}cqw"></span>`:''}
+  <img class="su" src="img/nuevos/${esc(p.id)}.webp?v=${c.v||1}" style="width:${W.toFixed(1)}cqw;height:${H.toFixed(1)}cqw;left:${left.toFixed(1)}cqw;bottom:${bot}cqw" width="${c.w}" height="${c.h}" loading="lazy" decoding="async" alt="${esc(p.nombre+' '+p.color)}">
   <img class="lg" src="img/logo-blanco.webp" width="110" height="102" alt="Bentley Kids">
   <img class="sl" src="img/sello.webp" width="100" height="100" alt="Producto ecológico"></div>`;
 }
@@ -351,10 +357,17 @@ function tick(){
   // una reserva ajena venció: se refresca ya para mostrar las prendas liberadas (máximo una vez cada 4 s)
   if(venc&&!busy&&Date.now()-ultSync>4000){ultSync=Date.now();sync()}
 }
+// El servidor entrega máximo 1.000 filas por consulta: se piden todas las páginas (en orden fijo) para que ninguna prenda quede por fuera
+async function dispTodo(){
+  await sbListo;if(!sb)return {error:'sin_conexion'};
+  const all=[];
+  try{for(let d=0;d<10000;d+=1000){const r=await sb.rpc('catalogo_disponible',{}).range(d,d+999);if(r.error)return {error:r.error};all.push(...(r.data||[]));if(!r.data||r.data.length<1000)break}}catch(e){return {error:e}}
+  return {data:all};
+}
 async function rpc(fn,args){await sbListo;if(!sb)return {error:'sin_conexion'};try{return await sb.rpc(fn,args)}catch(e){return {error:e}}}
 // El pedido siempre sale de lo que el servidor tiene apartado para esta persona
 async function sync(){
-  const [a,b]=await Promise.all([rpc('catalogo_disponible',{}),rpc('catalogo_mis_reservas',{p_sesion:ses})]);
+  const [a,b]=await Promise.all([dispTodo(),rpc('catalogo_mis_reservas',{p_sesion:ses})]);
   if(!a.error&&Array.isArray(a.data)){const m={};for(const r of a.data){(m[r.sku]=m[r.sku]||{})[r.talla]={d:r.disponible,libera:r.libera,precio:r.precio}}disp=m;ls.set('bk-disp',{t:Date.now(),m})}
   if(!b.error&&Array.isArray(b.data)){const c={};let mx=0;for(const x of b.data){const id=paginaDe(x.sku,x.talla);if(!id)continue;const k=id+'|'+x.talla;c[k]=(c[k]||0)+x.cantidad;mx=Math.max(mx,new Date(x.vence).getTime())}cart=c;vence=mx}
   render();

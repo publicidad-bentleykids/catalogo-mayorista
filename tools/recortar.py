@@ -9,7 +9,7 @@ import numpy as np
 from scipy import ndimage as ndi
 from rembg import remove, new_session
 
-VERSION = 3          # subir este numero fuerza a recortar de nuevo todo con el proceso mejorado
+VERSION = 4          # subir este numero fuerza a recortar de nuevo todo con el proceso mejorado
 MODELO = "birefnet-general-lite"
 SB = "https://gnlnvbwqfjhxjqgkxjii.supabase.co"
 KEY = "sb_publishable_yvN7clQj1QH9Jyl5oQtXmA_K_O0ZLpT"  # publica por diseno
@@ -70,13 +70,24 @@ def procesar(im, sesion, persona=None):
     huecos = ndi.binary_fill_holes(m) & ~m
     hl, hn = ndi.label(huecos)
     if hn:
-        borde = np.concatenate([orig[0], orig[-1], orig[:, 0], orig[:, -1]])
-        fondo = np.median(borde, axis=0)
+        # paleta de la pared: colores de lo que quedo FUERA del nino (transparente y no encerrado)
+        fuera_ = ~ndi.binary_fill_holes(m)
+        pts = orig[fuera_]
+        if len(pts) > 6000: pts = pts[np.random.default_rng(1).choice(len(pts), 6000, replace=False)]
+        cent = pts[np.random.default_rng(2).choice(len(pts), 5, replace=False)].astype(float) if len(pts) >= 5 else pts.astype(float)
+        for _ in range(8):   # k-means sencillo
+            asig = np.argmin(((pts[:, None, :] - cent[None]) ** 2).sum(-1), axis=1)
+            for k in range(len(cent)):
+                if (asig == k).any(): cent[k] = pts[asig == k].mean(axis=0)
         for i in range(1, hn + 1):
             zona = hl == i
-            area = zona.sum()
-            dist = np.linalg.norm(orig[zona].mean(axis=0) - fondo)
-            if area < 450 or (area < 4000 and dist > 70):
+            area = int(zona.sum())
+            col = orig[zona].mean(axis=0)
+            dpared = float(np.min(np.linalg.norm(cent - col, axis=1)))
+            sd = float(orig[zona].std(axis=0).mean())
+            # se rellena (es parte del nino: ojo, dientes, estampado) solo si es muy pequeno o NO se parece a la pared;
+            # los espacios entre brazos, cintura y bolsos (pared) se dejan transparentes
+            if area < 120 or (area < 4000 and dpared > 38 and sd > 6):
                 a[zona] = 255; m[zona] = True
     # 3) limpia el borde: el color del contorno se toma del interior (quita el halo del fondo en pelo y ropa)
     interior = ndi.binary_erosion(a > 235, iterations=2)
