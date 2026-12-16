@@ -20,5 +20,22 @@
  "pantalon-chicago-nino-bentley-kids--negro": {
   "foto": "https://cdn.shopify.com/s/files/1/0777/8707/0751/files/pantalon_infantil_negro.jpg",
   "persona": true
+ },
+ "pantalon-chicago-nino-bentley-kids--marfil": {
+  "foto": "https://cdn.shopify.com/s/files/1/0777/8707/0751/files/pantalon_de_sudadera_marfil.jpg"
+ },
+ "buzo-pupa--beige": {
+  "caja": [
+   0.335,
+   0.0,
+   0.665,
+   0.5
+  ]
+ },
+ "jean-ancho-cortes--azul-claro": {
+  "persona": true
+ },
+ "jean-monos-azul--azul": {
+  "persona": true
  }
 }

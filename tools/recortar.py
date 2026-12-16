@@ -172,6 +172,9 @@ if __name__ == "__main__":
             foto = AJUSTES.get(pid, {}).get("foto") or p["foto"]
             url = foto + ("&" if "?" in foto else "?") + "width=1000"
             im = Image.open(io.BytesIO(requests.get(url, timeout=60).content)).convert("RGB")
+            caja = AJUSTES.get(pid, {}).get("caja")   # fotos tipo hoja de varias poses: se usa una sola (fracciones x0,y0,x1,y1)
+            if caja:
+                W_, H_ = im.size; im = im.crop((int(caja[0] * W_), int(caja[1] * H_), int(caja[2] * W_), int(caja[3] * H_)))
             o, pies = procesar(im, sesion, AJUSTES.get(pid, {}).get('persona'))
             o = aplicar_ajustes(o, AJUSTES.get(pid))
             o.save(f, "WEBP", quality=86, method=6)

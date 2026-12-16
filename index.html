@@ -440,7 +440,7 @@ function limpiaTela(t){if(!t)return null;const o=[];for(const x of t.replace(/^t
 function aplicar(rows,man){
   let k=P.length;
   for(const r of rows||[]){
-    if(byId[r.id]||!man[r.id]||!r.ref)continue;
+    if(byId[r.id]||!man[r.id]||!r.ref||man[r.id].h<300)continue;   // recortes muy pequeños se verían borrosos: no se publican
     const p={id:r.id,g:r.genero||'ambos',sku:r.ref,nombre:r.titulo,color:r.color,precio:0,tallas:{},nuevo:true,img:r.foto,frase:r.frase,tela:limpiaTela(r.tela),cut:man[r.id],
       lado:(k++%2)?'der':'izq',cat:r.categoria||'Otros',creado:r.creado||'',reciente:Date.now()-new Date(r.creado||0).getTime()<21*864e5};
     P.push(p);byId[p.id]=p;
