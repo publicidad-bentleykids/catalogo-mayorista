@@ -1,4 +1,4 @@
-// Detecta los productos nuevos de la tienda (Shopify) y los agrega solos al catálogo web.
+// Registra los productos publicados de la tienda (Shopify) en el catálogo web: una página por color. La web marca como "nuevos" los creados hace poco (campo creado).
 // Lee solo la lista pública de productos de kidsbentley.com (no usa llaves). Cada color de un producto es una página.
 // El inventario y el precio mayorista de cada página los trae después catalogo-sync desde Effi (la referencia de Effi = SKU de Shopify).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
@@ -13,7 +13,7 @@ const texto = (html: string) => html.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g,
 
 Deno.serve(async (req) => {
   const url = new URL(req.url);
-  const dias = Math.min(365, Math.max(1, Number(url.searchParams.get("dias") || 45)));
+  const dias = Math.min(3650, Math.max(1, Number(url.searchParams.get("dias") || 3650)));
   const { data: turno } = await sb.rpc("catalogo_turno", { p_id: 2, p_segundos: 300 });
   if (!turno && url.searchParams.get("forzar") !== "1") return json({ ok: true, omitido: "ya se revisó hace menos de 5 minutos" });
 
@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
         vigentes.add(id);
         const titulo = bonito(String(p.title || "").trim());
         const prev = previos.get(id);
-        paginas.push({ id, handle: p.handle, titulo, color: bonito(color), genero, foto: String(img.src).split("?")[0], ref,
+        paginas.push({ id, handle: p.handle, titulo, color: bonito(color), genero, categoria: p.product_type ? bonito(String(p.product_type).trim()) : null, foto: String(img.src).split("?")[0], ref,
           frase: prev?.frase ?? null, tela: prev?.tela ?? tela, creado: p.created_at, actualizado: new Date().toISOString(), activo: true });
         for (const t of new Set(tallas.filter((x) => x.ref === ref).map((x) => x.talla)))
           filasStock.push({ sku: ref, talla: t, nombre: `${titulo} ${bonito(color)}`.trim(), unidades: 0, ref });

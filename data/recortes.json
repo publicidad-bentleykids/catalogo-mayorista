@@ -1,122 +1,152 @@
 {
 "buzo-rangland-soft-lovely--marfil": {
 "h": 1000,
+"pies": false,
 "w": 536
 },
 "camiseta-bentley-racing--marfil": {
 "h": 1000,
+"pies": true,
 "w": 323
 },
 "camiseta-bentley-racing--negro": {
 "h": 743,
+"pies": false,
 "w": 363
 },
 "camiseta-cherry--blanco": {
 "h": 1000,
+"pies": false,
 "w": 727
 },
 "camiseta-cherry--gris-oscuro": {
 "h": 1000,
+"pies": false,
 "w": 743
 },
 "camiseta-conciencia--beige": {
 "h": 1000,
+"pies": true,
 "w": 314
 },
 "camiseta-conciencia--marfil": {
 "h": 1000,
+"pies": true,
 "w": 327
 },
 "camiseta-corderito--lila": {
 "h": 1000,
+"pies": false,
 "w": 542
 },
 "camiseta-fresita--marfil": {
 "h": 1000,
+"pies": false,
 "w": 642
 },
 "camiseta-fresita--rosa": {
 "h": 1000,
+"pies": false,
 "w": 670
 },
 "camiseta-guadalupe--marfil": {
 "h": 1000,
+"pies": true,
 "w": 330
 },
 "camiseta-limitless--blanco": {
 "h": 922,
+"pies": false,
 "w": 400
 },
 "camiseta-limitless--rojo": {
 "h": 1000,
+"pies": false,
 "w": 524
 },
 "camiseta-made-in-colombia--marfil": {
 "h": 1000,
+"pies": false,
 "w": 488
 },
 "camiseta-made-in-colombia--negro": {
 "h": 1000,
+"pies": false,
 "w": 439
 },
 "camiseta-mantra--marfil": {
 "h": 1000,
+"pies": false,
 "w": 626
 },
 "camiseta-mantra--negro": {
 "h": 1000,
+"pies": false,
 "w": 579
 },
 "camiseta-pantera-rosa--marfil": {
 "h": 1000,
+"pies": false,
 "w": 672
 },
 "camiseta-pantera-rosa--negro": {
 "h": 1000,
+"pies": false,
 "w": 594
 },
 "camiseta-salchicha--azul-bebe": {
 "h": 1000,
+"pies": false,
 "w": 657
 },
 "camiseta-salchicha--marfil": {
 "h": 1000,
+"pies": false,
 "w": 638
 },
 "camiseta-sol--marfil": {
 "h": 1000,
+"pies": false,
 "w": 605
 },
 "camiseta-sol--rosa": {
 "h": 1000,
+"pies": false,
 "w": 564
 },
 "camiseta-tank--marfil": {
 "h": 1000,
+"pies": false,
 "w": 445
 },
 "camiseta-tank--negro": {
 "h": 1000,
+"pies": false,
 "w": 481
 },
 "jean-margaritas--azul": {
 "h": 1000,
+"pies": true,
 "w": 402
 },
 "jean-urban-flecos--azul": {
 "h": 1000,
+"pies": false,
 "w": 476
 },
 "jean-urban-flecos--azul-oscuro": {
 "h": 1000,
+"pies": false,
 "w": 470
 },
 "jean-urban-flecos--negro": {
 "h": 1000,
+"pies": true,
 "w": 381
 },
 "jean-washer--gris": {
 "h": 1000,
+"pies": true,
 "w": 289
 }
 }

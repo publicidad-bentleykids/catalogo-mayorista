@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
 
   const t0 = Date.now();
   try {
-    const { data: filas, error: e1 } = await sb.from("catalogo_stock").select("sku,talla,nombre,ref");
+    const { data: filas, error: e1 } = await sb.from("catalogo_stock").select("sku,talla,nombre,ref,unidades,actualizado");
     if (e1) throw new Error("no se pudo leer catalogo_stock");
     const { data: bod } = await sb.from("catalogo_bodegas").select("nombre,cuenta");
     const cuentan = new Set((bod || []).filter((b) => b.cuenta).map((b) => norm(b.nombre)));
@@ -84,52 +84,22 @@ Deno.serve(async (req) => {
     const upserts: any[] = [];
     let articulos = 0, peticiones = 0, nuevasTallas = 0, agotadas = 0;
 
-    // ---------- A) productos registrados por NOMBRE (catálogo original de Canva) ----------
-    const porNombre = (filas || []).filter((f) => !f.ref);
-    const registrados = new Map<string, { talla: number; nombre: string }[]>();
-    for (const f of porNombre) { const k = norm(f.sku); (registrados.get(k) ?? registrados.set(k, []).get(k)!).push({ talla: f.talla, nombre: f.nombre }); }
-    const ruido = new Set(["CONJUNTO", "SET", "NINO", "NINA"]);
-    const familias = new Set<string>();
-    for (const sku of registrados.keys()) { const p = sku.split(" ").find((w) => !ruido.has(w) && w.length > 2); if (p) familias.add(p); }
-
-    const hallado = new Map<string, { unidades: number; precio: number | null }>();
-    for (const palabra of familias) {
-      for (let pagina = 1; pagina <= 8; pagina++) {
-        const j = await effi(llave, "articulo", { descripcion: palabra, ventas: 1, pagina, por_pagina: 100 });
-        peticiones++;
-        for (const a of j.data || []) {
-          const m = String(a.descripcion || "").trim().match(/^(.*?)\s+T(\d+)$/);
-          if (!m) continue;
-          const sku = norm(m[1]), talla = Number(m[2]);
-          if (!registrados.has(sku)) continue;
-          articulos++;
-          const { unidades, precio } = leer(a, cuentan);
-          const k = sku + "|" + talla, prev = hallado.get(k);
-          hallado.set(k, { unidades: unidades + (prev ? prev.unidades : 0), precio: precio ?? prev?.precio ?? null });
-        }
-        if (pagina >= Number(j?.paginacion?.total_paginas || 1)) break;
-      }
+    // Los productos vienen de Shopify. La referencia de Effi es igual al SKU de Shopify sin la talla:
+    // p. ej. 2079CMT01T4 = referencia 2079CMT01 + talla 4. Cada pasada actualiza las referencias con la información MÁS VIEJA
+    // (tandas de MAXIMO) para recorrer todo el catálogo sin pasar el límite de ~100 peticiones por minuto de Effi.
+    const MAXIMO = Number(url.searchParams.get("max") || 60);
+    const { data: activos } = await sb.from("catalogo_productos").select("ref").eq("activo", true);
+    const activas = new Set((activos || []).map((a) => a.ref as string));
+    const porRef = new Map<string, { nombre: string; viejo: string }>();
+    for (const f of (filas || [])) {
+      if (!f.ref || !activas.has(f.ref as string)) continue;
+      const cur = porRef.get(f.ref as string), act = f.actualizado ? String(f.actualizado) : "";
+      if (!cur) porRef.set(f.ref as string, { nombre: f.nombre, viejo: act });
+      else if (act < cur.viejo) cur.viejo = act;
     }
-    if (registrados.size && !articulos) throw new Error("Effi no devolvió ningún artículo de los productos registrados");
-    for (const [sku, tallas] of registrados) {
-      const skuOriginal = porNombre.find((f) => norm(f.sku) === sku)!.sku;
-      const vistas = new Set<number>();
-      for (const t of TALLAS) {
-        const h = hallado.get(sku + "|" + t);
-        if (!h) continue;
-        vistas.add(t);
-        if (!tallas.some((x) => x.talla === t) && h.unidades > 0) nuevasTallas++;
-        upserts.push({ sku: skuOriginal, talla: t, nombre: tallas[0].nombre, unidades: h.unidades, precio: h.precio, actualizado: hoy });
-      }
-      for (const x of tallas) if (!vistas.has(x.talla)) { agotadas++; upserts.push({ sku: skuOriginal, talla: x.talla, nombre: x.nombre, unidades: 0, precio: null, actualizado: hoy }); }
-    }
-
-    // ---------- B) productos registrados por REFERENCIA (productos nuevos que vienen de Shopify) ----------
-    // La referencia de Effi es igual al SKU de Shopify: p. ej. 2079CMT01T4 = prefijo 2079CMT01 + talla 4
-    const porRef = new Map<string, { nombre: string }>();
-    for (const f of (filas || []).filter((f) => f.ref)) porRef.set(f.ref as string, { nombre: f.nombre });
+    const tanda = [...porRef.entries()].sort((x, y) => x[1].viejo.localeCompare(y[1].viejo)).slice(0, MAXIMO);
     let refsConArticulo = 0;
-    for (const [ref, info] of porRef) {
+    for (const [ref, info] of tanda) {
       const j = await effi(llave, "articulo", { referencia: ref + "%", ventas: 1, pagina: 1, por_pagina: 100 });
       peticiones++;
       const vistas = new Map<number, { unidades: number; precio: number | null }>();
@@ -142,15 +112,19 @@ Deno.serve(async (req) => {
         const prev = vistas.get(t);
         vistas.set(t, { unidades: l.unidades + (prev ? prev.unidades : 0), precio: l.precio ?? prev?.precio ?? null });
       }
-      if (!vistas.size) continue; // Effi aún no tiene el artículo: no se toca nada
+      const propias = (filas || []).filter((f) => f.ref === ref);
+      if (!vistas.size) { // Effi aún no tiene el artículo: no se cambia nada, solo se pasa al final de la fila
+        for (const f of propias) upserts.push({ sku: ref, talla: f.talla, nombre: f.nombre, unidades: f.unidades, actualizado: hoy, ref });
+        continue;
+      }
       refsConArticulo++;
-      const conocidas = new Set((filas || []).filter((f) => f.ref === ref).map((f) => f.talla));
+      const conocidas = new Set(propias.map((f) => f.talla));
       for (const t of TALLAS) {
         const h = vistas.get(t);
         if (h) { if (!conocidas.has(t) && h.unidades > 0) nuevasTallas++; upserts.push({ sku: ref, talla: t, nombre: info.nombre, unidades: h.unidades, precio: h.precio, actualizado: hoy, ref }); }
         else if (conocidas.has(t)) { agotadas++; upserts.push({ sku: ref, talla: t, nombre: info.nombre, unidades: 0, precio: null, actualizado: hoy, ref }); }
       }
-      if (peticiones % 60 === 0) await dormir(30000); // respeta el límite de ~100 peticiones por minuto
+      if (peticiones % 60 === 0) await dormir(30000);
     }
 
     // no pisar un precio bueno con null
@@ -162,7 +136,7 @@ Deno.serve(async (req) => {
       if (e2) throw new Error("no se pudo guardar el inventario");
     }
 
-    const detalle = { productos_nombre: registrados.size, productos_referencia: porRef.size, refs_con_articulo: refsConArticulo, filas: upserts.length, articulos_effi: articulos, peticiones, tallas_nuevas: nuevasTallas, tallas_a_cero: agotadas, ms: Date.now() - t0 };
+    const detalle = { referencias_activas: porRef.size, en_esta_tanda: tanda.length, refs_con_articulo: refsConArticulo, filas: upserts.length, articulos_effi: articulos, peticiones, tallas_nuevas: nuevasTallas, tallas_a_cero: agotadas, ms: Date.now() - t0 };
     await sb.from("catalogo_sync_estado").update({ ultimo_ok: hoy, resultado: "ok", detalle }).eq("id", 1);
     return json({ ok: true, ...detalle });
   } catch (e) {
