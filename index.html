@@ -118,7 +118,7 @@ radial-gradient(70cqw 80cqw at var(--lz,70%) 62%,#1d5a3a,transparent 70%),linear
 .cats a small{opacity:.6;margin-left:4px;font-weight:500}
 .sec[id]{scroll-margin-top:110px}
 .pv h3{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:10.8cqw;line-height:.92;text-transform:uppercase;margin:0;color:#fff;overflow-wrap:anywhere}
-.pv.largo h3{font-size:8.6cqw}.pv.xl h3{font-size:7.6cqw}
+.pv.largo h3{font-size:8.6cqw}.pv.xl h3{font-size:7.6cqw}.pv.xxl h3{font-size:6.6cqw}
 .pv .co{font-family:"Bebas Neue",Impact,sans-serif;font-size:6cqw;line-height:1;text-transform:uppercase;color:#e6c47b;margin-top:.6cqw;letter-spacing:.04em}
 .pv .reg{height:.3cqw;width:14cqw;background:#e6c47b;margin:2cqw 0 .6cqw}
 .pv .fila{display:grid;grid-template-columns:6.6cqw minmax(0,1fr);gap:2.2cqw;align-items:center;margin-top:2cqw}
@@ -244,7 +244,7 @@ const ICO={
 };
 function vivo(p){
   const ts=tallasDe(p),c=p.cut,pies=c.pies!==false;
-  const lw=Math.max(...p.nombre.split(/\s+/).map(w=>w.length));const largo=lw>=10?' xl':(lw>=9||(p.nombre+' '+p.color).length>20)?' largo':'';
+  const lw=Math.max(...p.nombre.split(/\s+/).map(w=>w.length));const largo=lw>=12?' xxl':lw>=10?' xl':(lw>=9||(p.nombre+' '+p.color).length>20)?' largo':'';
   // medidas en cqw (ancho de la página = 100, alto = 141,4). El niño siempre queda dentro del marco dorado (3,2) con margen.
   const PH=141.4,bot=pies?9:3.6,Hmax=PH-10-bot;
   let W=Math.min(50,Hmax*c.w/c.h);
@@ -392,11 +392,13 @@ async function makePdf(){
 const msg=ev=>ev.tipo==='seleccionando'?`Alguien está apartando ${ev.producto}`:ev.tipo==='enviando'?'Alguien está a punto de enviar su pedido':ev.tipo==='pedido'?`Alguien acaba de pedir ${ev.cantidad} ${ev.producto}`:'';
 let ultimo=0;
 const SEL='id,titulo,color,genero,foto,ref,frase,tela,creado,categoria';
+const STOP=new Set('con y que se de del la el los las para por en es un una e o a al lo su'.split(' '));
+function limpiaTela(t){if(!t)return null;const o=[];for(const x of t.replace(/^tela\s+(en\s+)?/i,'').split(/\s+/)){if(!x||STOP.has(x.toLowerCase()))break;o.push(x);if(o.length>=2)break}return o.length?'Tela '+o.join(' '):null}
 function aplicar(rows,man){
   let k=P.length;
   for(const r of rows||[]){
     if(byId[r.id]||!man[r.id]||!r.ref)continue;
-    const p={id:r.id,g:r.genero||'ambos',sku:r.ref,nombre:r.titulo,color:r.color,precio:0,tallas:{},nuevo:true,img:r.foto,frase:r.frase,tela:r.tela,cut:man[r.id],
+    const p={id:r.id,g:r.genero||'ambos',sku:r.ref,nombre:r.titulo,color:r.color,precio:0,tallas:{},nuevo:true,img:r.foto,frase:r.frase,tela:limpiaTela(r.tela),cut:man[r.id],
       lado:(k++%2)?'der':'izq',cat:r.categoria||'Otros',creado:r.creado||'',reciente:Date.now()-new Date(r.creado||0).getTime()<21*864e5};
     P.push(p);byId[p.id]=p;
   }
