@@ -4,12 +4,12 @@ y actualiza data/recortes.json (tamano, si salen los pies y el contorno para ubi
 Uso:  python tools/recortar.py [--max N] [--todos] [id ...]
 Necesita: pip install rembg onnxruntime pillow numpy requests scipy"""
 import json, os, sys, io, requests
-from PIL import Image
+from PIL import Image, ImageDraw
 import numpy as np
 from scipy import ndimage as ndi
 from rembg import remove, new_session
 
-VERSION = 2          # subir este numero fuerza a recortar de nuevo todo con el proceso mejorado
+VERSION = 3          # subir este numero fuerza a recortar de nuevo todo con el proceso mejorado
 MODELO = "birefnet-general-lite"
 SB = "https://gnlnvbwqfjhxjqgkxjii.supabase.co"
 KEY = "sb_publishable_yvN7clQj1QH9Jyl5oQtXmA_K_O0ZLpT"  # publica por diseno
@@ -17,6 +17,8 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(RAIZ, "img", "nuevos"); os.makedirs(OUT, exist_ok=True)
 MAN = os.path.join(RAIZ, "data", "recortes.json")
 BANDAS = 24
+AJ = os.path.join(RAIZ, "tools", "ajustes.json")   # arreglos manuales por imagen: {"id": {"borrar":[{"poly":[[x%,y%],..],"modo":"todo|claro|oscuro|color","rgb":[r,g,b],"tol":70}], "foto":"url"}}
+AJUSTES = json.load(open(AJ)) if os.path.exists(AJ) else {}
 
 args = sys.argv[1:]
 MAX = int(args[args.index("--max") + 1]) if "--max" in args else 10**9
@@ -29,8 +31,27 @@ if "--shard" in args: del args[args.index("--shard"):args.index("--shard") + 2]
 FORZAR = set(a for a in args if not a.startswith("--"))
 
 
-def procesar(im, sesion):
+_HS = None
+
+
+def procesar(im, sesion, persona=None):
+    """persona=None: automatico. Se cruza el recorte con un modelo que solo reconoce personas (quita lamparas, muebles,
+    manchas del fondo) SOLO si casi nada del recorte queda fuera de la persona; si hay bolsos, raquetas o muebles de por
+    medio se deja el recorte original y se anota en 'extra' para revisarlo."""
     o = remove(im, session=sesion)
+    global _HS
+    if _HS is None: _HS = new_session('u2net_human_seg')
+    hs = _HS
+    hm = np.array(remove(im, session=hs, only_mask=True)) > 100
+    a_ = np.array(o)[:, :, 3] > 40
+    fuera = a_ & ~ndi.binary_dilation(hm, iterations=40)
+    extra = float(fuera.sum()) / max(1, int(a_.sum()))
+    usar = persona if persona is not None else (extra < 0.008 and hm.sum() > 0.02 * hm.size)
+    if usar:
+        hmask = ndi.gaussian_filter(ndi.binary_dilation(hm, iterations=7).astype(float), 2)
+        arr0 = np.array(o); arr0[:, :, 3] = (arr0[:, :, 3].astype(float) * np.clip(hmask * 1.6, 0, 1)).astype(np.uint8)
+        o = Image.fromarray(arr0, 'RGBA')
+    procesar.info = {"extra": round(extra, 4), "persona": bool(usar)}
     arr = np.array(o); a = arr[:, :, 3]
     m = a > 40
     # 1) borra manchas sueltas del fondo (bombillos, objetos): solo se queda con lo grande
@@ -74,6 +95,32 @@ def procesar(im, sesion):
     return o, (not corta)
 
 
+def aplicar_ajustes(o, aj):
+    """Borra zonas puntuales (lamparas, restos de fondo, tintes) definidas a mano en porcentajes de la imagen ya recortada."""
+    if not aj or not aj.get("borrar"): return o
+    arr = np.array(o.convert("RGBA")); h, w = arr.shape[:2]
+    lum = arr[:, :, :3].astype(float) @ np.array([0.299, 0.587, 0.114])
+    for z in aj["borrar"]:
+        m = Image.new("L", (w, h), 0)
+        ImageDraw.Draw(m).polygon([(x * w / 100, y * h / 100) for x, y in z["poly"]], fill=255)
+        zona = np.array(m) > 0
+        modo = z.get("modo", "todo")
+        if modo == "claro": zona &= lum > z.get("umbral", 110)
+        elif modo == "oscuro": zona &= lum < z.get("umbral", 90)
+        elif modo == "color":
+            d = np.linalg.norm(arr[:, :, :3].astype(float) - np.array(z["rgb"], float), axis=2)
+            zona &= d < z.get("tol", 70)
+        arr[zona, 3] = 0
+    a = arr[:, :, 3]
+    lab, n = ndi.label(a > 40)                     # vuelve a quitar manchitas sueltas que hayan quedado
+    if n > 1:
+        areas = ndi.sum(a > 40, lab, range(1, n + 1)); keep = np.zeros(n + 1, bool)
+        for i, ar in enumerate(areas, 1): keep[i] = ar >= 0.02 * areas.max()
+        arr[~keep[lab], 3] = 0
+    ys, xs = np.where(arr[:, :, 3] > 40)
+    return Image.fromarray(arr, "RGBA").crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+
+
 def contorno(o):
     """Por franjas horizontales: donde empieza (izq) y termina (der) el nino, en milesimas del ancho."""
     a = np.array(o)[:, :, 3] > 40
@@ -88,6 +135,14 @@ def contorno(o):
 
 
 if __name__ == "__main__":
+    if "--solo-ajustes" in sys.argv:   # reaplica los ajustes a recortes ya hechos (sin volver a quitar el fondo)
+        man = json.load(open(MAN))
+        for pid in [a for a in sys.argv[1:] if not a.startswith("--")] or list(AJUSTES):
+            f = os.path.join(OUT, pid + ".webp")
+            if not os.path.exists(f) or not AJUSTES.get(pid, {}).get("borrar"): continue
+            o = aplicar_ajustes(Image.open(f).convert("RGBA"), AJUSTES[pid]); o.save(f, "WEBP", quality=86, method=6)
+            izq, der = contorno(o); man[pid].update({"w": o.width, "h": o.height, "i": izq, "d": der}); print("ajustado", pid, o.size)
+        json.dump(man, open(MAN, "w"), separators=(",", ":"), sort_keys=True); sys.exit(0)
     r = requests.get(f"{SB}/rest/v1/catalogo_productos?select=id,foto&activo=eq.true&limit=2000",
                      headers={"apikey": KEY, "Authorization": f"Bearer {KEY}"}, timeout=30)
     r.raise_for_status(); prods = r.json()
@@ -103,12 +158,14 @@ if __name__ == "__main__":
         pid = p["id"]; f = os.path.join(OUT, pid + ".webp")
         try:
             sesion = sesion or new_session(MODELO)
-            url = p["foto"] + ("&" if "?" in p["foto"] else "?") + "width=1000"
+            foto = AJUSTES.get(pid, {}).get("foto") or p["foto"]
+            url = foto + ("&" if "?" in foto else "?") + "width=1000"
             im = Image.open(io.BytesIO(requests.get(url, timeout=60).content)).convert("RGB")
-            o, pies = procesar(im, sesion)
+            o, pies = procesar(im, sesion, AJUSTES.get(pid, {}).get('persona'))
+            o = aplicar_ajustes(o, AJUSTES.get(pid))
             o.save(f, "WEBP", quality=86, method=6)
             izq, der = contorno(o)
-            man[pid] = cambios[pid] = {"w": o.width, "h": o.height, "pies": pies, "v": VERSION, "i": izq, "d": der}
+            man[pid] = cambios[pid] = {"w": o.width, "h": o.height, "pies": pies, "v": VERSION, "i": izq, "d": der, **procesar.info}
             nuevos += 1
             print("ok", pid, o.size, flush=True)
         except Exception as e:
