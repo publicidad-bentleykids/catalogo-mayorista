@@ -1,0 +1,33 @@
+name: Recortar productos nuevos
+
+on:
+  schedule:
+    - cron: "20 11 * * *"   # todos los dias 6:20 a. m. Colombia
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  recortar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install rembg onnxruntime pillow numpy requests
+      - run: python tools/recortar.py
+      - name: Guardar recortes nuevos y republicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "catalogo-bot"
+          git config user.email "catalogo-bot@users.noreply.github.com"
+          git add img/nuevos data/recortes.json
+          if git diff --cached --quiet; then echo "Sin productos nuevos"; exit 0; fi
+          git commit -m "Recortes de productos nuevos"
+          git push
+          gh workflow run pages.yml
