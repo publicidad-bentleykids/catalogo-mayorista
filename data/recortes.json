@@ -1,8 +1,128 @@
 {
+"blazer-donatella-nina--camel": {
+"h": 1000,
+"pies": false,
+"w": 448
+},
+"blazer-donatella-nina--marfil": {
+"h": 1000,
+"pies": false,
+"w": 480
+},
+"blazer-donatella-nina--negro": {
+"h": 1000,
+"pies": false,
+"w": 488
+},
+"blusa-cosmo-nina--beige": {
+"h": 1000,
+"pies": false,
+"w": 471
+},
+"blusa-cosmo-nina--negro": {
+"h": 1000,
+"pies": false,
+"w": 493
+},
+"blusa-cosmo-nina--palo-de-rosa": {
+"h": 1000,
+"pies": false,
+"w": 625
+},
+"blusa-cosmo-nina--taupe": {
+"h": 1000,
+"pies": false,
+"w": 726
+},
+"blusa-jen--peach": {
+"h": 1000,
+"pies": false,
+"w": 615
+},
+"blusa-manga-bolero-nina--fucsia": {
+"h": 1000,
+"pies": false,
+"w": 589
+},
+"blusa-manga-bolero-nina--negro": {
+"h": 1000,
+"pies": false,
+"w": 503
+},
 "buzo-rangland-soft-lovely--marfil": {
 "h": 1000,
 "pies": false,
 "w": 536
+},
+"camibuso-houser--camel": {
+"h": 1000,
+"pies": false,
+"w": 482
+},
+"camibuso-houser--marfil": {
+"h": 1000,
+"pies": false,
+"w": 628
+},
+"camibuso-houser--negro": {
+"h": 1000,
+"pies": false,
+"w": 558
+},
+"camibuso-nevado--beige": {
+"h": 1000,
+"pies": false,
+"w": 505
+},
+"camibuso-nevado--marfil": {
+"h": 1000,
+"pies": false,
+"w": 534
+},
+"camibuso-nevado--negro": {
+"h": 1000,
+"pies": false,
+"w": 534
+},
+"camibuso-nevado--palo-de-rosa": {
+"h": 1000,
+"pies": false,
+"w": 498
+},
+"camisa-clasica-nino--azul-rayas": {
+"h": 1000,
+"pies": false,
+"w": 546
+},
+"camisa-clasica-nino--negro": {
+"h": 1000,
+"pies": false,
+"w": 457
+},
+"camisa-pony--blanco": {
+"h": 1000,
+"pies": false,
+"w": 485
+},
+"camisa-pony--marfil": {
+"h": 1000,
+"pies": false,
+"w": 482
+},
+"camiseta-basic-bentley--cafe": {
+"h": 1000,
+"pies": false,
+"w": 695
+},
+"camiseta-basic-bentley--marfil": {
+"h": 1000,
+"pies": false,
+"w": 464
+},
+"camiseta-basic-bentley--negro": {
+"h": 1000,
+"pies": false,
+"w": 481
 },
 "camiseta-bentley-racing--marfil": {
 "h": 1000,
@@ -23,6 +143,21 @@
 "h": 1000,
 "pies": false,
 "w": 743
+},
+"camiseta-cocoa-nino--azul": {
+"h": 1000,
+"pies": false,
+"w": 583
+},
+"camiseta-cocoa-nino--camel": {
+"h": 1000,
+"pies": false,
+"w": 723
+},
+"camiseta-cocoa-nino--verde": {
+"h": 1000,
+"pies": false,
+"w": 480
 },
 "camiseta-conciencia--beige": {
 "h": 1000,
@@ -48,6 +183,26 @@
 "h": 1000,
 "pies": false,
 "w": 670
+},
+"camiseta-gamer--gris": {
+"h": 1000,
+"pies": false,
+"w": 429
+},
+"camiseta-gamer--negro": {
+"h": 1000,
+"pies": false,
+"w": 771
+},
+"camiseta-gamer-copia--beige": {
+"h": 1000,
+"pies": false,
+"w": 589
+},
+"camiseta-gamer-copia--marfil": {
+"h": 1000,
+"pies": false,
+"w": 574
 },
 "camiseta-guadalupe--marfil": {
 "h": 1000,
@@ -84,6 +239,16 @@
 "pies": false,
 "w": 579
 },
+"camiseta-miso-nino--marfil": {
+"h": 1000,
+"pies": false,
+"w": 473
+},
+"camiseta-miso-nino--negro": {
+"h": 1000,
+"pies": false,
+"w": 483
+},
 "camiseta-pantera-rosa--marfil": {
 "h": 1000,
 "pies": false,
@@ -93,6 +258,21 @@
 "h": 1000,
 "pies": false,
 "w": 594
+},
+"camiseta-radiant-copia--beige": {
+"h": 1000,
+"pies": false,
+"w": 562
+},
+"camiseta-radiant-copia--marfil": {
+"h": 1000,
+"pies": false,
+"w": 691
+},
+"camiseta-radiant-copia--negro": {
+"h": 1000,
+"pies": false,
+"w": 622
 },
 "camiseta-salchicha--azul-bebe": {
 "h": 1000,
@@ -124,10 +304,185 @@
 "pies": false,
 "w": 481
 },
+"chaqueta-discovery--camel": {
+"h": 1000,
+"pies": false,
+"w": 524
+},
+"chaqueta-discovery--negro": {
+"h": 1000,
+"pies": false,
+"w": 506
+},
+"chaqueta-discovery--verde-militar": {
+"h": 1000,
+"pies": false,
+"w": 509
+},
+"chaqueta-rompevientos-2-0--azul-oscuro": {
+"h": 1000,
+"pies": false,
+"w": 520
+},
+"chaqueta-rompevientos-2-0--negro": {
+"h": 1000,
+"pies": false,
+"w": 720
+},
+"chaqueta-rompevientos-2-0--rosa": {
+"h": 1000,
+"pies": false,
+"w": 518
+},
+"chaqueta-rompevientos-2-0--verde-militar": {
+"h": 1000,
+"pies": false,
+"w": 669
+},
+"conjunto-bomber-corta-nina--cafe": {
+"h": 1000,
+"pies": true,
+"w": 330
+},
+"conjunto-bomber-corta-nina--gris-claro": {
+"h": 1000,
+"pies": true,
+"w": 350
+},
+"conjunto-bomber-corta-nina--marfil": {
+"h": 1000,
+"pies": true,
+"w": 449
+},
+"conjunto-bomber-corta-nina--rosa": {
+"h": 1000,
+"pies": true,
+"w": 337
+},
+"conjunto-bomber-corta-nina--vinotinto": {
+"h": 1000,
+"pies": true,
+"w": 330
+},
+"conjunto-chelsy-nino--camel": {
+"h": 1000,
+"pies": true,
+"w": 326
+},
+"conjunto-chelsy-nino--negro": {
+"h": 1000,
+"pies": true,
+"w": 321
+},
+"conjunto-jacobo--gris-jasped": {
+"h": 1000,
+"pies": true,
+"w": 377
+},
+"conjunto-jacobo--marfil": {
+"h": 1000,
+"pies": true,
+"w": 332
+},
+"conjunto-palomino-nina--negro": {
+"h": 1000,
+"pies": true,
+"w": 309
+},
+"conjunto-solumun-nina--marfil": {
+"h": 1000,
+"pies": true,
+"w": 351
+},
+"conjunto-solumun-nina--negro": {
+"h": 1000,
+"pies": true,
+"w": 330
+},
+"conjunto-solumun-nina--rojo": {
+"h": 1000,
+"pies": true,
+"w": 360
+},
+"conjunto-solumun-nina--vinotinto": {
+"h": 1000,
+"pies": true,
+"w": 330
+},
+"conjunto-suecia--gris-claro": {
+"h": 1000,
+"pies": true,
+"w": 359
+},
+"hoodie-carolina--marfil": {
+"h": 1000,
+"pies": false,
+"w": 492
+},
+"jean-ancho-cortes--azul": {
+"h": 1000,
+"pies": true,
+"w": 299
+},
+"jean-ancho-cortes--azul-claro": {
+"h": 1000,
+"pies": true,
+"w": 534
+},
+"jean-ancho-cortes--azul-verdoso": {
+"h": 1000,
+"pies": true,
+"w": 299
+},
+"jean-baggy--azul-claro": {
+"h": 1000,
+"pies": true,
+"w": 314
+},
+"jean-baggy--azul-oscuro": {
+"h": 1000,
+"pies": true,
+"w": 335
+},
+"jean-baggy--azul-verdoso": {
+"h": 1000,
+"pies": true,
+"w": 329
+},
+"jean-baggy--negro": {
+"h": 1000,
+"pies": true,
+"w": 306
+},
+"jean-cargo--azul-cielo": {
+"h": 1000,
+"pies": true,
+"w": 315
+},
+"jean-cargo--azul-oscuro": {
+"h": 1000,
+"pies": true,
+"w": 378
+},
+"jean-clasico-azul-nina--azul": {
+"h": 1000,
+"pies": true,
+"w": 408
+},
+"jean-clasico-azul-nina-copia--azul": {
+"h": 986,
+"pies": false,
+"w": 374
+},
 "jean-margaritas--azul": {
 "h": 1000,
 "pies": true,
 "w": 402
+},
+"jean-monos-azul--azul": {
+"h": 1000,
+"pies": true,
+"w": 345
 },
 "jean-urban-flecos--azul": {
 "h": 1000,
@@ -148,5 +503,100 @@
 "h": 1000,
 "pies": true,
 "w": 289
+},
+"pantalon-chicago-copia--azul-oscuro": {
+"h": 1000,
+"pies": true,
+"w": 356
+},
+"pantalon-chicago-copia--beige": {
+"h": 1000,
+"pies": true,
+"w": 320
+},
+"pantalon-chicago-copia--camel": {
+"h": 1000,
+"pies": true,
+"w": 308
+},
+"pantalon-chicago-copia--negro": {
+"h": 1000,
+"pies": true,
+"w": 341
+},
+"pantalon-en-drill-copia--azul-cielo": {
+"h": 1000,
+"pies": true,
+"w": 338
+},
+"pantalon-en-drill-copia--azul-oscuro": {
+"h": 1000,
+"pies": true,
+"w": 311
+},
+"pantalon-houser--camel": {
+"h": 1000,
+"pies": true,
+"w": 285
+},
+"pantalon-houser--marfil": {
+"h": 1000,
+"pies": true,
+"w": 285
+},
+"pantalon-houser--negro": {
+"h": 1000,
+"pies": true,
+"w": 336
+},
+"pantalon-rave-nino-bentleykids--azul-oscuro": {
+"h": 1000,
+"pies": true,
+"w": 326
+},
+"pantalon-rave-nino-bentleykids--beige": {
+"h": 1000,
+"pies": true,
+"w": 333
+},
+"pantalon-rave-nino-bentleykids--camel": {
+"h": 1000,
+"pies": true,
+"w": 450
+},
+"pantalon-rave-nino-bentleykids--negro": {
+"h": 1000,
+"pies": true,
+"w": 417
+},
+"pantalon-rave-nino-bentleykids--rojo": {
+"h": 1000,
+"pies": true,
+"w": 368
+},
+"pantalon-rave-nino-bentleykids--verde-militar": {
+"h": 1000,
+"pies": true,
+"w": 306
+},
+"pantalon-trench-nino--beige": {
+"h": 1000,
+"pies": true,
+"w": 402
+},
+"pantalon-trench-nino--negro": {
+"h": 1000,
+"pies": true,
+"w": 287
+},
+"pantalon-trench-nino--verde-militar": {
+"h": 1000,
+"pies": true,
+"w": 358
+},
+"pantalon-venom-nino--azul-bebe": {
+"h": 1000,
+"pies": true,
+"w": 427
 }
 }
