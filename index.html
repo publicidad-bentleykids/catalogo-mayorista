@@ -106,10 +106,17 @@ radial-gradient(5cqw 5cqw at 22% 9%,rgba(240,200,110,.55),transparent 70%),radia
 radial-gradient(70cqw 80cqw at var(--lz,70%) 62%,#1d5a3a,transparent 70%),linear-gradient(180deg,#0b2a1a,#0a2517 55%,#0e3320)}
 .pv::after{content:"";position:absolute;inset:3.2cqw;border:.35cqw solid rgba(226,190,117,.55);border-radius:1.2cqw;pointer-events:none;z-index:4}
 .pv.der{--lz:28%}.pv.izq{--lz:72%}
-.pv .su{position:absolute;bottom:0;z-index:2;filter:drop-shadow(0 1.4cqw 2.2cqw rgba(0,0,0,.45));display:block;max-width:none;background:none;aspect-ratio:auto}
-.pv.izq .su{right:2cqw}.pv.der .su{left:2cqw}
+.pv .su{position:absolute;z-index:2;filter:drop-shadow(0 1.2cqw 2cqw rgba(0,0,0,.4));display:block;max-width:none;background:none;aspect-ratio:auto}
+.pv.izq .su{right:6cqw}.pv.der .su{left:6cqw}
+.pv .sh{position:absolute;z-index:1;bottom:5.2cqw;height:5cqw;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent);border-radius:50%}
+.pv.izq .sh{right:4cqw}.pv.der .sh{left:4cqw}
 .pv .tx{position:absolute;top:13cqw;width:35cqw;z-index:3;display:flex;flex-direction:column;gap:1.6cqw}
 .pv.izq .tx{left:8cqw}.pv.der .tx{right:8cqw}
+.cats{display:flex;gap:8px;overflow-x:auto;padding-block:10px;position:sticky;top:var(--hh,58px);z-index:15;background:var(--bg);scrollbar-width:none;border-bottom:1px solid var(--line)}
+.cats::-webkit-scrollbar{display:none}
+.cats a{flex:none;font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:var(--card,#fff)}
+.cats a small{opacity:.6;margin-left:4px;font-weight:500}
+.sec[id]{scroll-margin-top:110px}
 .pv h3{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:10.8cqw;line-height:.92;text-transform:uppercase;margin:0;color:#fff;overflow-wrap:anywhere}
 .pv.largo h3{font-size:8.6cqw}.pv.xl h3{font-size:7.6cqw}
 .pv .co{font-family:"Bebas Neue",Impact,sans-serif;font-size:6cqw;line-height:1;text-transform:uppercase;color:#e6c47b;margin-top:.6cqw;letter-spacing:.04em}
@@ -146,11 +153,8 @@ footer{padding-block:28px;color:var(--mut);font-size:13px;border-top:1px solid v
   </div>
 </section>
 
-<main class="pad">
-  <section class="sec" id="s-nuevos" hidden><h2>Lo nuevo</h2><p>Llegó hace poco. Se agrega solo cuando sale un producto nuevo en la tienda.</p><div class="grid" id="g-nuevos"></div></section>
-  <section class="sec"><h2>Curva más completa</h2><p>Lo que tiene más tallas y unidades disponibles hoy.</p><div class="grid" id="g-curva"></div></section>
-  <section class="sec"><h2>Últimas unidades</h2><p>Pocas tallas o pocas unidades. Cuando se agota una talla, desaparece del catálogo.</p><div class="grid" id="g-ultimas"></div></section>
-</main>
+<nav class="cats pad" id="cats" aria-label="Categorías"></nav>
+<main class="pad" id="secs"><p class="note" id="cargando">Cargando catálogo…</p></main>
 
 <footer class="pad" id="foot"></footer>
 
@@ -187,9 +191,9 @@ const SB_KEY='sb_publishable_yvN7clQj1QH9Jyl5oQtXmA_K_O0ZLpT';
 let sb=null;
 const cargar=(src)=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 const sbListo=cargar('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js').then(()=>{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}})}).catch(()=>{});
-fetch('data/catalogo.json').then(r=>r.json()).then(boot).catch(()=>{document.getElementById('g-curva').textContent='No se pudo cargar el catálogo. Recarga la página.'});
-function boot(D){
-const P=D.productos;
+boot();
+function boot(){
+const P=[];
 const $=id=>document.getElementById(id);
 const fmt=n=>'$'+Math.round(n).toLocaleString('es-CO');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -207,7 +211,7 @@ const asesoresListo=fetch('data/asesores.json').then(r=>r.json()).then(j=>{
   if(asesor)renderCart();
 }).catch(()=>{});
 let g='nino';
-const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+const byId={};
 const genOk=p=>p.g===g||p.g==='ambos';
 let pagina=ls.get('bk-pagina',{});    // "sku|talla" -> id de la página desde donde se apartó
 let cart={};                          // "pid|talla" -> cantidad (copia de lo que el servidor tiene apartado)
@@ -218,7 +222,7 @@ const pick={};
 let disp=null;
 const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function tallasDe(p){
-  const d=disp&&disp[p.sku];if(!d)return Object.keys(p.tallas);
+  const d=disp&&disp[p.sku];if(!d)return [];
   const orden=['4','6','8','10','12','14','16'];
   const v=orden.filter(t=>d[t]&&(d[t].d>0||d[t].libera||cart[p.id+'|'+t]));
   return v;
@@ -227,9 +231,9 @@ function precioDe(p){const d=disp&&disp[p.sku];if(d)for(const t in d)if(d[t].pre
 function libre(p,t){
   if(disp&&disp[p.sku]&&disp[p.sku][t])return disp[p.sku][t].d;
   if(disp)return 0;
-  return p.tallas[t];
+  return 0;
 }
-function paginaDe(sku,t){const k=sku+'|'+t;if(pagina[k]&&byId[pagina[k]])return pagina[k];const c=P.filter(p=>p.sku===sku&&(p.nuevo||p.tallas[t]!=null));return (c.find(p=>p.g===g)||c[0]||{}).id}
+function paginaDe(sku,t){const k=sku+'|'+t;if(pagina[k]&&byId[pagina[k]])return pagina[k];const c=P.filter(p=>p.sku===sku);return (c.find(p=>p.g===g)||c[0]||{}).id}
 
 const base=p=>p.img.replace(/^img\//,'').replace(/\.jpg$/,'');
 const cdn=(u,w)=>u+(u.includes('?')?'&':'?')+'width='+w;
@@ -239,15 +243,19 @@ const ICO={
   tela:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 9V4m0 16v-5m3-3h5M4 12h5m6.1-3.1 3.5-3.5M5.4 18.6l3.5-3.5m6.2 0 3.5 3.5M5.4 5.4l3.5 3.5"/></svg>'
 };
 function vivo(p){
-  const ts=tallasDe(p);const c=p.cut;
+  const ts=tallasDe(p),c=p.cut,pies=c.pies!==false;
   const lw=Math.max(...p.nombre.split(/\s+/).map(w=>w.length));const largo=lw>=10?' xl':(lw>=9||(p.nombre+' '+p.color).length>20)?' largo':'';
-  // el niño se dibuja grande y apoyado abajo; ancho máximo 60 % para dejar libre el texto
-  const Hc=Math.min(126,(c.w/c.h>.55?58:54)*c.h/c.w),Wc=Hc*c.w/c.h;
+  // medidas en cqw (ancho de la página = 100, alto = 141,4). El niño siempre queda dentro del marco dorado (3,2) con margen.
+  const PH=141.4,bot=pies?9:3.6,Hmax=PH-10-bot;
+  let W=Math.min(50,Hmax*c.w/c.h);
+  if(PH-bot-W*c.h/c.w>66)W=Math.min(56,Hmax*c.w/c.h);   // si queda bajo, puede ser más ancho sin tapar el texto
+  const H=W*c.h/c.w;
   return `<div class="pv${largo} ${p.lado}"><div class="tx"><h3>${esc(p.nombre)}</h3><div class="co">${esc(p.color)}</div><div class="reg"></div>
   ${p.frase?`<div class="fila">${ICO.cam}<span>${esc(p.frase)}</span></div>`:''}
   <div class="fila">${ICO.reg}<span>Tallas<br>${esc(ts.join('-'))}</span></div>
   ${p.tela?`<div class="fila">${ICO.tela}<span>${esc(p.tela)}</span></div>`:''}</div>
-  <img class="su" src="img/nuevos/${esc(p.id)}.webp" style="width:${Wc.toFixed(1)}cqw;height:${Hc.toFixed(1)}cqw" width="${c.w}" height="${c.h}" loading="lazy" decoding="async" alt="${esc(p.nombre+' '+p.color)}">
+  ${pies?`<span class="sh" style="width:${(W*.9).toFixed(1)}cqw"></span>`:''}
+  <img class="su" src="img/nuevos/${esc(p.id)}.webp" style="width:${W.toFixed(1)}cqw;height:${H.toFixed(1)}cqw;bottom:${bot}cqw" width="${c.w}" height="${c.h}" loading="lazy" decoding="async" alt="${esc(p.nombre+' '+p.color)}">
   <img class="lg" src="img/logo-blanco.webp" width="110" height="102" alt="Bentley Kids">
   <img class="sl" src="img/sello.webp" width="100" height="100" alt="Producto ecológico"></div>`;
 }
@@ -255,11 +263,10 @@ const pic=(p,cls)=>{const b='img/'+base(p);return `<picture><source type="image/
 function card(p){
   const ts=tallasDe(p);
   return `<article class="card" id="c-${p.id}">
-  ${p.nuevo?vivo(p):pic(p,'card')}
+  ${vivo(p)}
   <div class="fi">
     <div class="top"><div><h3>${esc(p.nombre)}</h3><div class="col">${esc(p.color)}</div></div>
     <div class="price">${precioDe(p)?fmt(precioDe(p)):'Consultar'}<small>mayorista c/u</small></div></div>
-    ${p.sec==='ultimas'?'<span class="badge">Últimas unidades</span>':''}
     <div class="sizes">${ts.map(t=>{const left=libre(p,t);const q=(pick[p.id]||{})[t]||0;const lib=disp?.[p.sku]?.[t]?.libera;const mio=cart[p.id+'|'+t]||0;
       const lab=left<=0?(mio?'Ya está en tu pedido':lib?'Apartada por otro cliente':'Sin unidades'):left<=5?'Quedan '+left:'Disponible';
       return `<div class="sz${left<=0?' off':''}"><b>Talla ${t}</b><em class="${left<=2&&!mio?'low':''}">${lab}</em>${left<=0&&lib&&!mio?`<em class="rel" data-lib="${esc(lib)}"></em>`:''}${mio?`<em class="mio">${mio} en tu pedido</em>`:''}
@@ -281,7 +288,7 @@ function render(){
   $('covtitle').textContent=g==='nino'?'Catálogo Niños':'Catálogo Niñas';
   const L=P.filter(p=>genOk(p)&&tallasDe(p).length>0);
   $('f1').textContent=L.length;$('f2').textContent=L.filter(p=>tallasDe(p).length===7).length;
-  const nv=L.filter(p=>p.nuevo);$('s-nuevos').hidden=!nv.length;pintar($('g-nuevos'),nv);pintar($('g-curva'),L.filter(p=>p.sec==='curva'));pintar($('g-ultimas'),L.filter(p=>p.sec==='ultimas'));
+  secciones(L);
   renderCart();
 }
 function lines(src){src=src||cart;return Object.entries(src).filter(([k,v])=>v>0&&byId[k.split('|')[0]]).map(([k,v])=>{const [id,t]=k.split('|');return {k,p:byId[id],t,q:v}})}
@@ -295,7 +302,7 @@ function renderCart(){
   const src=showing();const sent=!lines().length&&!!enviado;
   const L=lines(src);const u=L.reduce((a,l)=>a+l.q,0);const v=L.reduce((a,l)=>a+l.q*precioDe(l.p),0);
   $('ccount').textContent=lines().reduce((a,l)=>a+l.q,0);$('tunits').textContent=u+(u===1?' prenda':' prendas');$('tvalue').textContent=fmt(v);
-  $('lines').innerHTML=L.length?L.map(l=>`<div class="ln"><img src="${l.p.nuevo?esc(cdn(l.p.img,120)):'img/'+esc(base(l.p))+'-480.webp'}" width="56" height="79" alt=""><div><b>${esc(l.p.nombre)}</b><small>${esc(l.p.color)} · talla ${esc(l.t)} · ${fmt(precioDe(l.p))} c/u</small>
+  $('lines').innerHTML=L.length?L.map(l=>`<div class="ln"><img src="${esc(cdn(l.p.img,120))}" width="56" height="79" alt=""><div><b>${esc(l.p.nombre)}</b><small>${esc(l.p.color)} · talla ${esc(l.t)} · ${fmt(precioDe(l.p))} c/u</small>
     ${sent?`<small>${l.q} ${l.q===1?'prenda':'prendas'}</small>`:`<div class="step lnq"><button data-q="-" data-k="${esc(l.k)}" aria-label="Una menos" ${busy?'disabled':''}>−</button><span>${l.q}</span><button data-q="+" data-k="${esc(l.k)}" aria-label="Una más" ${busy||libre(l.p,l.t)<=0?'disabled':''}>+</button></div>`}</div>
     <div class="lnr"><b>${fmt(l.q*precioDe(l.p))}</b>${sent?'':`<button class="rm" data-rm="${esc(l.k)}" ${busy?'disabled':''}>Quitar</button>`}</div></div>`).join(''):'<p class="note">Tu pedido está vacío. Escoge tallas y cantidades en el catálogo: al agregarlas quedan apartadas para ti 15 minutos.</p>';
   $('wa').href='https://wa.me/'+(asesor?asesor.tel:'')+'?text='+encodeURIComponent(orderText(src));
@@ -368,7 +375,7 @@ $('drawer').addEventListener('click',e=>{if(e.target.id==='drawer')cerrar()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden)cerrar()});
 function refreshCard(p){const h=card(p);cache.set(p.id,h);const el=$('c-'+p.id);if(el){const n=document.createElement('div');n.innerHTML=h;el.replaceWith(n.firstElementChild)}}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('toasts').append(d);while($('toasts').children.length>3)$('toasts').firstChild.remove();setTimeout(()=>d.remove(),6000)}
-$('foot').textContent=`Inventario actualizado el ${D.meta.actualizado}. Las tallas disponibles de hoy están debajo de cada página. Al agregar prendas al pedido quedan apartadas 15 minutos. Precios mayoristas por unidad, IVA incluido. Disponibilidad sujeta a confirmación del asesor.`;
+$('foot').textContent=`El inventario se actualiza solo desde el sistema de la empresa. Las tallas disponibles están debajo de cada página. Al agregar prendas al pedido quedan apartadas 15 minutos. Precios mayoristas por unidad, IVA incluido. Disponibilidad sujeta a confirmación del asesor.`;
 if(navigator.share)$('share').hidden=false;
 
 async function makePdf(){
@@ -384,20 +391,48 @@ async function makePdf(){
 }
 const msg=ev=>ev.tipo==='seleccionando'?`Alguien está apartando ${ev.producto}`:ev.tipo==='enviando'?'Alguien está a punto de enviar su pedido':ev.tipo==='pedido'?`Alguien acaba de pedir ${ev.cantidad} ${ev.producto}`:'';
 let ultimo=0;
-async function cargarNuevos(){
-  await sbListo;if(!sb)return;
+const SEL='id,titulo,color,genero,foto,ref,frase,tela,creado,categoria';
+function aplicar(rows,man){
+  let k=P.length;
+  for(const r of rows||[]){
+    if(byId[r.id]||!man[r.id]||!r.ref)continue;
+    const p={id:r.id,g:r.genero||'ambos',sku:r.ref,nombre:r.titulo,color:r.color,precio:0,tallas:{},nuevo:true,img:r.foto,frase:r.frase,tela:r.tela,cut:man[r.id],
+      lado:(k++%2)?'der':'izq',cat:r.categoria||'Otros',creado:r.creado||'',reciente:Date.now()-new Date(r.creado||0).getTime()<21*864e5};
+    P.push(p);byId[p.id]=p;
+  }
+}
+async function cargarProductos(){
+  const c=ls.get('bk-prod',null);
+  if(c&&c.rows&&c.man){aplicar(c.rows,c.man);if(P.length)render()}
   try{
-    const {data,error}=await sb.from('catalogo_productos').select('id,titulo,color,genero,foto,ref,frase,tela,creado').eq('activo',true).order('creado',{ascending:false});
-    if(error||!data)return;
-    let man={};try{man=await (await fetch('data/recortes.json',{cache:'no-cache'})).json()}catch(e){}
-    let k=0;
-    for(const r of data){
-      if(byId[r.id]||!man[r.id])continue;
-      const p={id:r.id,g:r.genero||'ambos',sku:r.ref,nombre:r.titulo,color:r.color,precio:0,tallas:{},sec:'nuevo',img:r.foto,nuevo:true,frase:r.frase,tela:r.tela,cut:man[r.id],lado:(k++%2)?'der':'izq'};
-      P.push(p);byId[p.id]=p;
-    }
-    await sync();
-  }catch(e){}
+    const hdr={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY};
+    const [rows,man]=await Promise.all([
+      fetch(SB_URL+'/rest/v1/catalogo_productos?select='+SEL+'&activo=eq.true&order=creado.desc&limit=1000',{headers:hdr}).then(r=>r.ok?r.json():Promise.reject()),
+      fetch('data/recortes.json?h='+Math.floor(Date.now()/600000)).then(r=>r.json())]);
+    aplicar(rows,man);ls.set('bk-prod',{rows,man});render();
+  }catch(e){if(!P.length)$('cargando').textContent='No se pudo cargar el catálogo. Recarga la página.'}
+}
+const ORDEN=['Conjuntos','Camisetas','Buzos','Chaquetas','Pantalones','Blusas','Vestidos','Faldas','Camisas','Camibusos','Chalecos','Abrigos','Blazers','Camisones'];
+const slugc=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const unid=p=>{const d=disp&&disp[p.sku];return d?Object.values(d).reduce((a,x)=>a+(x.d||0),0):0};
+// Orden estratégico: primero lo nuevo; luego cada categoría con lo que tiene más unidades primero (el orden se fija al verlo por primera vez para que no salte mientras se navega)
+function secciones(L){
+  if(!L.length)return;
+  for(const p of L)if(p.rank==null)p.rank=unid(p);
+  const gr=[];
+  const nv=L.filter(p=>p.reciente).sort((a,b)=>b.creado.localeCompare(a.creado));
+  if(nv.length)gr.push({k:'nuevo',t:'Lo nuevo',d:'Llegó hace poco. Se agrega solo cuando sale un producto nuevo en la tienda.',l:nv});
+  const pc={};for(const p of L.filter(p=>!p.reciente))(pc[p.cat]=pc[p.cat]||[]).push(p);
+  for(const c of Object.keys(pc).sort((a,b)=>{const i=ORDEN.indexOf(a),j=ORDEN.indexOf(b);return (i<0?99:i)-(j<0?99:j)||a.localeCompare(b)}))
+    gr.push({k:slugc(c),t:c,d:'',l:pc[c].sort((a,b)=>b.rank-a.rank||a.id.localeCompare(b.id))});
+  const clave=gr.map(x=>x.k).join(',')+'|'+g;
+  if($('secs').dataset.k!==clave){
+    $('secs').dataset.k=clave;
+    $('secs').innerHTML=gr.map(x=>`<section class="sec" id="s-${x.k}"><h2>${esc(x.t)}</h2>${x.d?`<p>${esc(x.d)}</p>`:''}<div class="grid" id="g-${x.k}"></div></section>`).join('');
+  }
+  const chips=gr.map(x=>`<a href="#s-${x.k}">${esc(x.t)}<small>${x.l.length}</small></a>`).join('');
+  if($('cats').dataset.h!==chips){$('cats').dataset.h=chips;$('cats').innerHTML=chips}
+  for(const x of gr)pintar($('g-'+x.k),x.l);
 }
 sbListo.then(()=>{
 if(sb){
@@ -405,7 +440,8 @@ if(sb){
   sb.from('catalogo_eventos').select('id').order('id',{ascending:false}).limit(1).then(({data})=>{if(data&&data[0])ultimo=Math.max(ultimo,data[0].id)});
 }
 });
-render();sync();cargarNuevos();
+{const hd=document.querySelector("header"),hh=()=>document.documentElement.style.setProperty("--hh",hd.offsetHeight+"px");hh();addEventListener("resize",hh)}
+cargarProductos();sync();
 setInterval(tick,1000);setInterval(()=>{if(!busy)sync()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy)sync()});
 }
