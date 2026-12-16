@@ -194,6 +194,7 @@ if __name__ == "__main__":
             o = aplicar_ajustes(o, AJUSTES.get(pid))
             o.save(f, "WEBP", quality=86, method=6)
             izq, der = contorno(o)
+            procesar.info.pop("hoja", None) if AJUSTES.get(pid, {}).get("no_hoja") else None
             man[pid] = cambios[pid] = {"w": o.width, "h": o.height, "pies": pies, "v": VERSION, "i": izq, "d": der, **procesar.info}
             nuevos += 1
             print("ok", pid, o.size, flush=True)
