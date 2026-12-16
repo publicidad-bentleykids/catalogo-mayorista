@@ -9,7 +9,7 @@ import numpy as np
 from scipy import ndimage as ndi
 from rembg import remove, new_session
 
-VERSION = 5          # subir este numero fuerza a recortar de nuevo todo con el proceso mejorado
+VERSION = 6          # subir este numero fuerza a recortar de nuevo todo con el proceso mejorado
 MODELO = "birefnet-general-lite"
 SB = "https://gnlnvbwqfjhxjqgkxjii.supabase.co"
 KEY = "sb_publishable_yvN7clQj1QH9Jyl5oQtXmA_K_O0ZLpT"  # publica por diseno
@@ -92,6 +92,11 @@ def procesar(im, sesion, persona=None):
             # los espacios entre brazos, cintura y bolsos (pared) se dejan transparentes
             if area < 120 or (area < 4000 and dpared > 38 and sd > 6):
                 a[zona] = 255; m[zona] = True
+    # 2b) zonas semitransparentes DENTRO del cuerpo u objeto (oso del buzo, orejeras, vasos): se vuelven opacas.
+    #     Los espacios de pared (brazos, bolsos) siguen transparentes porque el modelo los deja en ~0.
+    sil = ndi.binary_fill_holes(a > 90)
+    dentro = ndi.binary_erosion(sil, iterations=3)
+    a[dentro & (a > 90) & (a < 255)] = 255
     # 3) limpia el borde: el color del contorno se toma del interior (quita el halo del fondo en pelo y ropa)
     interior = ndi.binary_erosion(a > 235, iterations=2)
     if interior.any():
