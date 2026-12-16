@@ -442,10 +442,10 @@ function aplicar(rows,man){
   for(const r of rows||[]){
     const ex=byId[r.id];
     if(ex){   // ya estaba (de la copia guardada): se actualiza con el recorte y los datos más nuevos
-      if(man[r.id]&&man[r.id].h>=300&&JSON.stringify(ex.cut)!==JSON.stringify(man[r.id])){ex.cut=man[r.id];ex.img=r.foto}
+      if(man[r.id]&&man[r.id].h>=300&&!man[r.id].hoja&&JSON.stringify(ex.cut)!==JSON.stringify(man[r.id])){ex.cut=man[r.id];ex.img=r.foto}
       ex.frase=r.frase;ex.tela=limpiaTela(r.tela);ex.cat=r.categoria||ex.cat;continue;
     }
-    if(!man[r.id]||!r.ref||man[r.id].h<300)continue;   // recortes muy pequeños se verían borrosos: no se publican
+    if(!man[r.id]||!r.ref||man[r.id].h<300||man[r.id].hoja)continue;   // recortes muy pequeños se verían borrosos: no se publican
     const p={id:r.id,g:r.genero||'ambos',sku:r.ref,nombre:r.titulo,color:r.color,precio:0,tallas:{},nuevo:true,img:r.foto,frase:r.frase,tela:limpiaTela(r.tela),cut:man[r.id],
       lado:(k++%2)?'der':'izq',cat:r.categoria||'Otros',creado:r.creado||'',reciente:Date.now()-new Date(r.creado||0).getTime()<21*864e5};
     P.push(p);byId[p.id]=p;

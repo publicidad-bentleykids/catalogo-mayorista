@@ -54,9 +54,15 @@ def procesar(im, sesion, persona=None):
         hmask = ndi.gaussian_filter(ndi.binary_dilation(hm, iterations=7).astype(float), 2)
         arr0 = np.array(o); arr0[:, :, 3] = (arr0[:, :, 3].astype(float) * np.clip(hmask * 1.6, 0, 1)).astype(np.uint8)
         o = Image.fromarray(arr0, 'RGBA')
-    procesar.info = {"extra": round(extra, 4), "rem": round(rem, 4), "persona": bool(usar)}
+    procesar.info = {"extra": round(extra, 4), "rem": round(rem, 4), "persona": bool(usar), **({"hoja": True} if getattr(procesar, "hoja", False) else {})}
     arr = np.array(o); a = arr[:, :, 3]
     m = a > 40
+    # foto tipo collage (3 o mas cuerpos separados de tamano parecido): no sirve para el catalogo, la pagina la oculta
+    _l, _n = ndi.label(m)
+    if _n >= 3:
+        _ar = np.array(ndi.sum(m, _l, range(1, _n + 1)))
+        procesar.hoja = int((_ar >= 0.08 * _ar.max()).sum()) >= 3
+    else: procesar.hoja = False
     # 1) borra manchas sueltas del fondo (bombillos, objetos): solo se queda con lo grande
     lab, n = ndi.label(m)
     if n > 1:
