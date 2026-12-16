@@ -192,6 +192,13 @@ let busy=false;
 const pick={};
 let disp=null;
 const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function tallasDe(p){
+  const d=disp&&disp[p.sku];if(!d)return Object.keys(p.tallas);
+  const orden=['4','6','8','10','12','14','16'];
+  const v=orden.filter(t=>d[t]&&(d[t].d>0||d[t].libera||cart[p.id+'|'+t]));
+  return v;
+}
+function precioDe(p){const d=disp&&disp[p.sku];if(d)for(const t in d)if(d[t].precio)return d[t].precio;return p.precio}
 function libre(p,t){
   if(disp&&disp[p.sku]&&disp[p.sku][t])return disp[p.sku][t].d;
   if(disp)return 0;
@@ -202,12 +209,12 @@ function paginaDe(sku,t){const k=sku+'|'+t;if(pagina[k]&&byId[pagina[k]])return 
 const base=p=>p.img.replace(/^img\//,'').replace(/\.jpg$/,'');
 const pic=(p,cls)=>{const b='img/'+base(p);return `<picture><source type="image/avif" srcset="${b}-480.avif 480w, ${b}-800.avif 800w" sizes="(min-width:720px) 340px, 92vw"><source type="image/webp" srcset="${b}-480.webp 480w, ${b}-800.webp 800w" sizes="(min-width:720px) 340px, 92vw"><img src="${b}-480.webp" width="480" height="679" loading="lazy" decoding="async" alt="${esc(p.nombre+' '+p.color)}"></picture>`};
 function card(p){
-  const ts=Object.keys(p.tallas);
+  const ts=tallasDe(p);
   return `<article class="card" id="c-${p.id}">
   ${pic(p,'card')}
   <div class="fi">
     <div class="top"><div><h3>${esc(p.nombre)}</h3><div class="col">${esc(p.color)}</div></div>
-    <div class="price">${fmt(p.precio)}<small>mayorista c/u</small></div></div>
+    <div class="price">${fmt(precioDe(p))}<small>mayorista c/u</small></div></div>
     ${p.sec==='ultimas'?'<span class="badge">Últimas unidades</span>':''}
     <div class="sizes">${ts.map(t=>{const left=libre(p,t);const q=(pick[p.id]||{})[t]||0;const lib=disp?.[p.sku]?.[t]?.libera;const mio=cart[p.id+'|'+t]||0;
       const lab=left<=0?(mio?'Ya está en tu pedido':lib?'Apartada por otro cliente':'Sin unidades'):left<=5?'Quedan '+left:'Disponible';
@@ -228,7 +235,7 @@ function render(){
   $('t-nino').setAttribute('aria-pressed',g==='nino');$('t-nina').setAttribute('aria-pressed',g==='nina');
   {const n=g==='nino'?'portada-ninos':'portada-ninas';const pc=$('coverpic');if(pc.dataset.g!==g){pc.dataset.g=g;const s=pc.querySelectorAll('source');s[0].srcset=`img/${n}-480.avif 480w, img/${n}-800.avif 800w`;s[1].srcset=`img/${n}-480.webp 480w, img/${n}-800.webp 800w`;$('coverimg').src=`img/${n}-800.webp`}}
   $('covtitle').textContent=g==='nino'?'Catálogo Niños':'Catálogo Niñas';
-  const L=P.filter(p=>p.g===g);
+  const L=P.filter(p=>p.g===g&&tallasDe(p).length>0);
   $('f1').textContent=L.length;$('f2').textContent=L.filter(p=>Object.keys(p.tallas).length===7).length;
   pintar($('g-curva'),L.filter(p=>p.sec==='curva'));pintar($('g-ultimas'),L.filter(p=>p.sec==='ultimas'));
   renderCart();
@@ -236,17 +243,17 @@ function render(){
 function lines(src){src=src||cart;return Object.entries(src).filter(([k,v])=>v>0&&byId[k.split('|')[0]]).map(([k,v])=>{const [id,t]=k.split('|');return {k,p:byId[id],t,q:v}})}
 function orderText(src){
   const L=lines(src);let tot=0,u=0;
-  const rows=L.map(l=>{tot+=l.q*l.p.precio;u+=l.q;return `• ${l.p.nombre} ${l.p.color} — talla ${l.t} x${l.q} = ${fmt(l.q*l.p.precio)}`});
+  const rows=L.map(l=>{tot+=l.q*precioDe(l.p);u+=l.q;return `• ${l.p.nombre} ${l.p.color} — talla ${l.t} x${l.q} = ${fmt(l.q*precioDe(l.p))}`});
   return `Hola, quiero hacer este pedido mayorista de Bentley Kids:\n\n${rows.join('\n')}\n\nTotal: ${u} prendas — ${fmt(tot)} (IVA incluido)\nDisponibilidad sujeta a confirmación del asesor.`;
 }
 const showing=()=>lines().length?cart:(enviado||{});
 function renderCart(){
   const src=showing();const sent=!lines().length&&!!enviado;
-  const L=lines(src);const u=L.reduce((a,l)=>a+l.q,0);const v=L.reduce((a,l)=>a+l.q*l.p.precio,0);
+  const L=lines(src);const u=L.reduce((a,l)=>a+l.q,0);const v=L.reduce((a,l)=>a+l.q*precioDe(l.p),0);
   $('ccount').textContent=lines().reduce((a,l)=>a+l.q,0);$('tunits').textContent=u+(u===1?' prenda':' prendas');$('tvalue').textContent=fmt(v);
-  $('lines').innerHTML=L.length?L.map(l=>`<div class="ln"><img src="img/${esc(base(l.p))}-480.webp" width="56" height="79" alt=""><div><b>${esc(l.p.nombre)}</b><small>${esc(l.p.color)} · talla ${esc(l.t)} · ${fmt(l.p.precio)} c/u</small>
+  $('lines').innerHTML=L.length?L.map(l=>`<div class="ln"><img src="img/${esc(base(l.p))}-480.webp" width="56" height="79" alt=""><div><b>${esc(l.p.nombre)}</b><small>${esc(l.p.color)} · talla ${esc(l.t)} · ${fmt(precioDe(l.p))} c/u</small>
     ${sent?`<small>${l.q} ${l.q===1?'prenda':'prendas'}</small>`:`<div class="step lnq"><button data-q="-" data-k="${esc(l.k)}" aria-label="Una menos" ${busy?'disabled':''}>−</button><span>${l.q}</span><button data-q="+" data-k="${esc(l.k)}" aria-label="Una más" ${busy||libre(l.p,l.t)<=0?'disabled':''}>+</button></div>`}</div>
-    <div class="lnr"><b>${fmt(l.q*l.p.precio)}</b>${sent?'':`<button class="rm" data-rm="${esc(l.k)}" ${busy?'disabled':''}>Quitar</button>`}</div></div>`).join(''):'<p class="note">Tu pedido está vacío. Escoge tallas y cantidades en el catálogo: al agregarlas quedan apartadas para ti 15 minutos.</p>';
+    <div class="lnr"><b>${fmt(l.q*precioDe(l.p))}</b>${sent?'':`<button class="rm" data-rm="${esc(l.k)}" ${busy?'disabled':''}>Quitar</button>`}</div></div>`).join(''):'<p class="note">Tu pedido está vacío. Escoge tallas y cantidades en el catálogo: al agregarlas quedan apartadas para ti 15 minutos.</p>';
   $('wa').href='https://wa.me/'+(asesor?asesor.tel:'')+'?text='+encodeURIComponent(orderText(src));
   $('wa').textContent=asesor?'Enviar a '+asesor.nombre+' por WhatsApp':'Enviar por WhatsApp';
   $('acts').hidden=!L.length;$('vaciar').hidden=!lines().length;
@@ -267,7 +274,7 @@ async function rpc(fn,args){await sbListo;if(!sb)return {error:'sin_conexion'};t
 // El pedido siempre sale de lo que el servidor tiene apartado para esta persona
 async function sync(){
   const [a,b]=await Promise.all([rpc('catalogo_disponible',{}),rpc('catalogo_mis_reservas',{p_sesion:ses})]);
-  if(!a.error&&Array.isArray(a.data)){const m={};for(const r of a.data){(m[r.sku]=m[r.sku]||{})[r.talla]={d:r.disponible,libera:r.libera}}disp=m}
+  if(!a.error&&Array.isArray(a.data)){const m={};for(const r of a.data){(m[r.sku]=m[r.sku]||{})[r.talla]={d:r.disponible,libera:r.libera,precio:r.precio}}disp=m}
   if(!b.error&&Array.isArray(b.data)){const c={};let mx=0;for(const x of b.data){const id=paginaDe(x.sku,x.talla);if(!id)continue;const k=id+'|'+x.talla;c[k]=(c[k]||0)+x.cantidad;mx=Math.max(mx,new Date(x.vence).getTime())}cart=c;vence=mx}
   render();
 }
@@ -327,7 +334,7 @@ async function makePdf(){
   const doc=new jsPDF({unit:'mm',format:'a4'});let y=20;
   doc.setFontSize(18);doc.text('Pedido mayorista Bentley Kids',15,y);y+=8;doc.setFontSize(10);doc.text(new Date().toLocaleString('es-CO'),15,y);y+=10;
   let tot=0,u=0;doc.setFontSize(11);
-  for(const l of L){const s=l.q*l.p.precio;tot+=s;u+=l.q;doc.text(`${l.p.nombre} ${l.p.color}`,15,y);doc.text(`Talla ${l.t}`,110,y);doc.text(`x${l.q}`,140,y);doc.text(fmt(s),195,y,{align:'right'});y+=7;if(y>275){doc.addPage();y=20}}
+  for(const l of L){const s=l.q*precioDe(l.p);tot+=s;u+=l.q;doc.text(`${l.p.nombre} ${l.p.color}`,15,y);doc.text(`Talla ${l.t}`,110,y);doc.text(`x${l.q}`,140,y);doc.text(fmt(s),195,y,{align:'right'});y+=7;if(y>275){doc.addPage();y=20}}
   y+=4;doc.setFontSize(13);doc.text(`Total: ${u} prendas — ${fmt(tot)} (IVA incluido)`,15,y);y+=8;doc.setFontSize(9);doc.text('Disponibilidad sujeta a confirmación del asesor.',15,y);
   doc.save('pedido-bentley-kids.pdf');confirmar();
 }
