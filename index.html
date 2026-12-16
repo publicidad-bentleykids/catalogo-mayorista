@@ -220,6 +220,7 @@ let enviado=ls.get('bk-enviado',null); // copia del último pedido enviado
 let busy=false;
 const pick={};
 let disp=null;
+{const c=ls.get('bk-disp',null);if(c&&c.m&&Date.now()-c.t<600000)disp=c.m}   // inventario de hace menos de 10 min: se pinta al instante y se corrige en cuanto llega el real
 const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function tallasDe(p){
   const d=disp&&disp[p.sku];if(!d)return [];
@@ -354,7 +355,7 @@ async function rpc(fn,args){await sbListo;if(!sb)return {error:'sin_conexion'};t
 // El pedido siempre sale de lo que el servidor tiene apartado para esta persona
 async function sync(){
   const [a,b]=await Promise.all([rpc('catalogo_disponible',{}),rpc('catalogo_mis_reservas',{p_sesion:ses})]);
-  if(!a.error&&Array.isArray(a.data)){const m={};for(const r of a.data){(m[r.sku]=m[r.sku]||{})[r.talla]={d:r.disponible,libera:r.libera,precio:r.precio}}disp=m}
+  if(!a.error&&Array.isArray(a.data)){const m={};for(const r of a.data){(m[r.sku]=m[r.sku]||{})[r.talla]={d:r.disponible,libera:r.libera,precio:r.precio}}disp=m;ls.set('bk-disp',{t:Date.now(),m})}
   if(!b.error&&Array.isArray(b.data)){const c={};let mx=0;for(const x of b.data){const id=paginaDe(x.sku,x.talla);if(!id)continue;const k=id+'|'+x.talla;c[k]=(c[k]||0)+x.cantidad;mx=Math.max(mx,new Date(x.vence).getTime())}cart=c;vence=mx}
   render();
 }
