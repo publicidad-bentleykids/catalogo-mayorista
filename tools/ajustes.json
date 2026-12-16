@@ -55,5 +55,19 @@
  },
  "pantalon-kenia--negro": {
   "persona": true
+ },
+ "camisa-underground--negro": {
+  "foto": "https://cdn.shopify.com/s/files/1/0777/8707/0751/files/negra_camisa_ni_o.png",
+  "no_hoja": true
+ },
+ "chaleco-puffy-nina-bentley-kids--blanco": {
+  "foto": "https://cdn.shopify.com/s/files/1/0777/8707/0751/files/CHALECO.jpg",
+  "no_hoja": true,
+  "caja": [
+   0,
+   0,
+   0.56,
+   1
+  ]
  }
 }
