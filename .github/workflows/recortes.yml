@@ -2,7 +2,7 @@ name: Recortar productos
 
 on:
   schedule:
-    - cron: "30 * * * *"   # cada hora, 20 min despues de que se registran los productos nuevos
+    - cron: "7-57/10 * * * *"   # cada 10 min: genera el recorte de los productos nuevos
   workflow_dispatch:
 
 concurrency:
