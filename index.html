@@ -27,14 +27,38 @@ button{font:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
 .pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hue2);z-index:30}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--hue2);color:#fff;display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
-.brand{display:flex;flex-direction:column;margin-right:auto}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--hue2);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand cart" "tabs tabs";align-items:center;gap:8px 12px;padding-block:8px}
+.brand{display:flex;flex-direction:column;grid-area:brand;min-width:0}
 .brand b{font-family:"Bebas Neue",sans-serif;font-size:28px;line-height:1;letter-spacing:1px}
 .brand span{font-size:12px;opacity:.8}
-.tabs{display:flex;gap:6px;background:rgba(255,255,255,.12);border-radius:999px;padding:4px}
-.tabs button{border:0;border-radius:999px;padding:9px 18px;background:transparent;color:#fff;font-weight:700;min-height:40px}
+.tabs{grid-area:tabs;display:flex;gap:6px;background:rgba(255,255,255,.12);border-radius:999px;padding:4px}
+.tabs button{flex:1;border:0;border-radius:999px;padding:8px 18px;background:transparent;color:#fff;font-weight:700;min-height:40px}
 .tabs button[aria-pressed=true]{background:#fff;color:var(--hue2)}
-.cartbtn{border:0;border-radius:999px;background:var(--sand);color:#1d1d1b;font-weight:700;padding:10px 16px;min-height:44px}
+.cartbtn{grid-area:cart;position:relative;display:flex;align-items:center;gap:8px;border:2px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-weight:700;padding:6px 14px 6px 12px;min-height:46px;transition:background .25s,color .25s,border-color .25s}
+.cartbtn .cl{display:none}
+.cartbtn .badge{display:none;min-width:24px;height:24px;padding:0 6px;border-radius:99px;background:#d64545;color:#fff;font-size:14px;line-height:24px;text-align:center;box-sizing:border-box}
+.cartbtn .ctm{font-variant-numeric:tabular-nums;font-size:15px}
+.cartbtn .ctm:empty{display:none}
+.cartbtn.has{background:#ffb703;border-color:#ffb703;color:#1d1d1b}
+.cartbtn.has .badge{display:block}
+.cartbtn.has .cl{display:inline}
+.cartbtn.bump{animation:bump .6s}
+@keyframes bump{30%{transform:scale(1.18)}60%{transform:scale(.95)}}
+.tabs{max-width:420px}
+@media(min-width:700px){header{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"brand tabs cart"}.tabs{min-width:260px}.cartbtn .cl{display:inline}}
+@media(max-width:380px){.brand span{display:none}.cartbtn.has .cl{display:none}}
+#cartbar{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:34;margin-inline:auto;max-width:560px}
+#cartbar[hidden]{display:none}
+#barbtn{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;border:0;border-radius:16px;background:#1f8f4e;color:#fff;padding:12px 16px;min-height:60px;box-shadow:0 10px 30px rgba(0,0,0,.4);text-align:left}
+#barbtn .bl{display:flex;flex-direction:column;line-height:1.2;min-width:0}#barbtn small{opacity:.9;font-size:13px}
+#barbtn .bt{font-variant-numeric:tabular-nums;font-weight:800;font-size:17px;background:rgba(0,0,0,.22);border-radius:99px;padding:5px 11px}
+#barbtn .bgo{font-weight:800;white-space:nowrap}
+#cartbar.urg #barbtn{background:#c0392b}
+@media(max-width:400px){#barbtn{gap:8px;padding:10px 12px}#barbtn .bgo{display:none}}
+body.hascart{padding-bottom:92px}
+body.hascart #toasts{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+.hold{display:flex;gap:10px;align-items:center}.hold .hbig{flex:none;font-size:26px;font-variant-numeric:tabular-nums;font-weight:800;background:#fff;border-radius:10px;padding:2px 10px;color:#7a3e00}
+.toast button{margin-left:10px;border:0;border-radius:8px;background:#ffb703;color:#1d1d1b;font-weight:700;padding:6px 12px}
 .live{font-size:12px;display:flex;gap:6px;align-items:center;opacity:.9;width:100%}
 .dot{width:8px;height:8px;border-radius:50%;background:#5fd38a;flex:none}
 .cover{background:var(--hue);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center;padding-block:clamp(20px,4vw,48px);color:#fff}
@@ -76,7 +100,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 .add:disabled{opacity:.45;cursor:default}
 .note{font-size:13px;color:var(--mut)}
 #drawer{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;justify-content:flex-end}
-#drawer .panel{width:min(460px,100%);height:100%;background:var(--card);display:flex;flex-direction:column;padding:16px max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) 16px}
+#drawer .panel{width:min(460px,100%);height:100dvh;max-height:100%;background:var(--card);display:flex;flex-direction:column;padding:16px max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) 16px}
 .panel h2{font-size:34px}
 .lines{flex:1;overflow:auto;margin:10px 0;display:flex;flex-direction:column;gap:10px}
 .ln{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px}
@@ -87,7 +111,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 .acts{display:grid;gap:8px}
 .acts a,.acts button{display:block;text-align:center;border-radius:8px;padding:13px;font-weight:700;text-decoration:none;border:0;min-height:44px}
 .wa{background:#1f8f4e;color:#fff}.pdf{background:var(--sand);color:#1d1d1b}.cp{background:var(--bg);color:var(--ink);border:1px solid var(--line)!important}.x{background:none;color:var(--mut)}
-#toasts{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:35;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100% - 32px))}
+#toasts{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));margin-inline:auto;z-index:36;display:flex;flex-direction:column;gap:8px;max-width:560px;pointer-events:none}#toasts .toast{pointer-events:auto}
 .toast{background:var(--hue2);color:#fff;padding:12px 14px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:14px}
 .sz.off{opacity:.6}.sz em.rel{color:var(--mut)}.hold{background:#fbe7c9;color:#5c3105;border-radius:8px;padding:10px 12px;font-size:14px;font-weight:600}
 .dhead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;position:sticky;top:0;background:var(--card);padding-bottom:8px;border-bottom:1px solid var(--line)}
@@ -142,7 +166,7 @@ footer{padding-block:28px;color:var(--mut);font-size:13px;border-top:1px solid v
     <button id="t-nino" aria-pressed="true">Niños</button>
     <button id="t-nina" aria-pressed="false">Niñas</button>
   </div>
-  <button class="cartbtn" id="opencart">Mi pedido · <span id="ccount">0</span><span id="ctimer"></span></button>
+  <button class="cartbtn" id="opencart" aria-label="Abrir mi pedido"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h7.6a1.6 1.6 0 0 0 1.6-1.2L19.8 8H6.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.2" r="1.5" fill="currentColor"/><circle cx="16.5" cy="19.2" r="1.5" fill="currentColor"/></svg><span class="cl">Mi pedido</span><span class="badge" id="ccount">0</span><span class="ctm" id="ctimer"></span></button>
 </header>
 
 <section class="cover pad">
@@ -158,6 +182,8 @@ footer{padding-block:28px;color:var(--mut);font-size:13px;border-top:1px solid v
 <main class="pad" id="secs"><p class="note" id="cargando">Cargando catálogo…</p></main>
 
 <footer class="pad" id="foot"></footer>
+
+<div id="cartbar" hidden><button id="barbtn" aria-label="Ver mi pedido"><span class="bl"><b id="bunits">0 prendas</b><small id="bval"></small></span><span class="bt" id="btimer"></span><span class="bgo">Ver mi pedido ›</span></button></div>
 
 <div id="drawer" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dtitle">
@@ -179,7 +205,7 @@ footer{padding-block:28px;color:var(--mut);font-size:13px;border-top:1px solid v
     </div>
     <div class="acts">
       <button class="cp" id="nuevo" hidden>Empezar un pedido nuevo</button>
-      <button class="x" id="closecart">Seguir viendo el catálogo</button>
+      <button class="x" id="closecart">Seguir agregando prendas</button>
     </div>
   </div>
 </div>
@@ -348,14 +374,25 @@ function renderCart(){
   $('nuevo').hidden=!sent;$('dtitle').textContent=sent?'Pedido enviado':'Mi pedido';
   tick();
 }
+let nPrev=0;
+function barra(r){
+  const L=lines(),n=L.reduce((a,l)=>a+l.q,0),v=L.reduce((a,l)=>a+l.q*precioDe(l.p),0);
+  const bar=$('cartbar');bar.hidden=!(n>0)||!$('drawer').hidden;bar.classList.toggle('urg',n>0&&r>0&&r<120000);
+  document.body.classList.toggle('hascart',!bar.hidden);
+  $('opencart').classList.toggle('has',n>0);
+  $('bunits').textContent=n+(n===1?' prenda en tu pedido':' prendas en tu pedido');$('bval').textContent=fmt(v)+' · IVA incluido';
+  $('btimer').textContent=n>0&&r>0?'⏱ '+mmss(r):'';
+  if(n>nPrev){const b=$('opencart');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}
+  nPrev=n;
+}
 function tick(){
   const L=lines().length;
   if(L){const r=vence-Date.now();
     if(vence&&r<=0){toast('Pasaron 15 minutos: tus prendas se liberaron para otros clientes.');vence=0;sync();return}
-    $('hold').hidden=false;$('hold').textContent=`Te guardamos estas prendas ${mmss(r)} minutos. Puedes salir y volver: el tiempo sigue corriendo y agregar más prendas no lo reinicia.`;
-    $('ctimer').textContent=' · '+mmss(r);
-  }else if(enviado){$('hold').hidden=false;$('hold').textContent='Pedido enviado. Tus prendas quedan apartadas mientras el asesor lo confirma.';$('ctimer').textContent=''}
-  else{$('hold').hidden=true;$('ctimer').textContent=''}
+    $('hold').hidden=false;$('hold').innerHTML=`<b class="hbig">${mmss(r)}</b><span>Tus prendas están apartadas para ti. Puedes salir y volver: el tiempo sigue corriendo y agregar más prendas no lo reinicia.</span>`;
+    $('ctimer').textContent=mmss(r);barra(r);
+  }else if(enviado){$('hold').hidden=false;$('hold').textContent='Pedido enviado. Tus prendas quedan apartadas mientras el asesor lo confirma.';$('ctimer').textContent='';barra(0)}
+  else{$('hold').hidden=true;$('ctimer').textContent='';barra(0)}
   let venc=false;
   for(const el of document.querySelectorAll('.rel')){const t=new Date(el.dataset.lib).getTime()-Date.now();el.textContent=t>0?'Se libera en '+mmss(t):'';if(t<=0)venc=true}
   // una reserva ajena venció: se refresca ya para mostrar las prendas liberadas (máximo una vez cada 4 s)
@@ -387,7 +424,7 @@ async function apartar(p){
     if(r.data&&r.data.ok)ok+=q;else aviso(r,t);
   }
   ls.set('bk-pagina',pagina);pick[p.id]={};busy=false;
-  if(ok)toast(`Apartamos ${ok} ${ok===1?'prenda':'prendas'} de ${p.nombre} ${p.color} por 15 minutos.`);
+  if(ok)toast(`Apartamos ${ok} ${ok===1?'prenda':'prendas'} de ${p.nombre} ${p.color} por 15 minutos.`,true);
   await sync();
 }
 async function ajustar(k,q){
@@ -401,7 +438,7 @@ async function ajustar(k,q){
 async function vaciar(){if(busy)return;busy=true;const L=lines();cart={};renderCart();for(const l of L)await rpc('catalogo_ajustar',{p_sesion:ses,p_sku:l.p.sku,p_talla:Number(l.t),p_cantidad:0,p_origen:pub});busy=false;toast('Vaciamos tu pedido y liberamos las prendas.');await sync()}
 async function confirmar(){if(!lines().length)return;enviado={...cart};ls.set('bk-enviado',enviado);const r=await rpc('catalogo_confirmar',{p_sesion:ses,p_origen:pub});await sync()}
 function abrir(){$('drawer').hidden=false;document.body.style.overflow='hidden';renderCart();$('back').focus();if(lines().length)rpc('catalogo_enviando',{p_sesion:ses,p_origen:pub})}
-function cerrar(){$('drawer').hidden=true;document.body.style.overflow='';$('opencart').focus()}
+function cerrar(){$('drawer').hidden=true;document.body.style.overflow='';tick();$('opencart').focus()}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,a');if(!b)return;
   if(b.dataset.a){const p=byId[b.dataset.p],t=b.dataset.t;const left=libre(p,t);pick[p.id]=pick[p.id]||{};let q=pick[p.id][t]||0;q=b.dataset.a==='+'?Math.min(left,q+1):Math.max(0,q-1);pick[p.id][t]=q;refreshCard(p)}
@@ -410,7 +447,7 @@ document.addEventListener('click',e=>{
   else if(b.dataset.rm){ajustar(b.dataset.rm,0)}
   else if(b.id==='vaciar'){vaciar()}
   else if(b.id==='t-nino'||b.id==='t-nina'){g=b.id.slice(2);render();scrollTo({top:0})}
-  else if(b.id==='opencart'){abrir()}
+  else if(b.id==='opencart'||b.id==='barbtn'||b.id==='toastver'){abrir()}
   else if(b.id==='closecart'||b.id==='back'){cerrar()}
   else if(b.id==='nuevo'){enviado=null;ls.set('bk-enviado',null);renderCart();cerrar()}
   else if(b.id==='copy'){const src=showing();if(!lines(src).length)return;navigator.clipboard?.writeText(orderText(src)).then(()=>{toast('Pedido copiado. Pégalo en el chat de tu asesor.');confirmar()},()=>toast('No se pudo copiar. Usa el botón de WhatsApp.'))}
@@ -421,7 +458,7 @@ document.addEventListener('click',e=>{
 $('drawer').addEventListener('click',e=>{if(e.target.id==='drawer')cerrar()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden)cerrar()});
 function refreshCard(p){const h=card(p);cache.set(p.id,h);const el=$('c-'+p.id);if(el){const n=document.createElement('div');n.innerHTML=h;el.replaceWith(n.firstElementChild)}}
-function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('toasts').append(d);while($('toasts').children.length>3)$('toasts').firstChild.remove();setTimeout(()=>d.remove(),6000)}
+function toast(t,ver){const d=document.createElement('div');d.className='toast';d.textContent=t;if(ver){const b=document.createElement('button');b.id='toastver';b.textContent='Ver pedido';d.append(b)}$('toasts').append(d);while($('toasts').children.length>3)$('toasts').firstChild.remove();setTimeout(()=>d.remove(),6000)}
 $('foot').textContent=`El inventario se actualiza solo desde el sistema de la empresa. Las tallas disponibles están debajo de cada página. Al agregar prendas al pedido quedan apartadas 15 minutos. Precios mayoristas por unidad, IVA incluido. Disponibilidad sujeta a confirmación del asesor.`;
 if(navigator.share)$('share').hidden=false;
 
