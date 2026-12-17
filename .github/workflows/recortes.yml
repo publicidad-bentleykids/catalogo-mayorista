@@ -2,8 +2,12 @@ name: Recortar productos
 
 on:
   schedule:
-    - cron: "20 11 * * *"   # todos los dias 6:20 a. m. Colombia
+    - cron: "30 * * * *"   # cada hora, 20 min despues de que se registran los productos nuevos
   workflow_dispatch:
+
+concurrency:
+  group: recortes
+  cancel-in-progress: false
 
 permissions:
   contents: write
