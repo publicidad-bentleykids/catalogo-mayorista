@@ -422,8 +422,8 @@ function renderCart(){
   const L=lines(src);const u=L.reduce((a,l)=>a+l.q,0);const v=L.reduce((a,l)=>a+l.q*precioDe(l.p),0);
   $('ccount').textContent=lines().reduce((a,l)=>a+l.q,0);$('tunits').textContent=u+(u===1?' prenda':' prendas');$('tvalue').textContent=fmt(v);
   $('lines').innerHTML=L.length?L.map(l=>`<div class="ln"><img src="${esc(cdn(l.p.img,120))}" width="56" height="79" alt=""><div><b>${esc(l.p.nombre)}</b><small>${esc(l.p.color)} · Talla ${esc(tl(l.t))}</small>
-    ${sent?`<small>${l.q} ${l.q===1?'prenda':'prendas'}</small>`:`<div class="step lnq"><button data-q="-" data-k="${esc(l.k)}" aria-label="Una menos" ${busy?'disabled':''}>−</button><span>${l.q}</span><button data-q="+" data-k="${esc(l.k)}" aria-label="Una más" ${busy||libre(l.p,l.t)<=0?'disabled':''}>+</button></div>`}</div>
-    <div class="lnr"><b>${fmt(l.q*precioDe(l.p))}</b>${sent?'':`<button class="rm" data-rm="${esc(l.k)}" ${busy?'disabled':''}>Quitar</button>`}</div></div>`).join(''):'<p class="note vacio">Tu pedido está vacío.</p>';
+    ${sent?`<small>${l.q} ${l.q===1?'prenda':'prendas'}</small>`:`<div class="step lnq"><button data-q="-" data-k="${esc(l.k)}" aria-label="Una menos">−</button><span>${l.q}</span><button data-q="+" data-k="${esc(l.k)}" aria-label="Una más" ${libre(l.p,l.t)<=0?'disabled':''}>+</button></div>`}</div>
+    <div class="lnr"><b>${fmt(l.q*precioDe(l.p))}</b>${sent?'':`<button class="rm" data-rm="${esc(l.k)}">Quitar</button>`}</div></div>`).join(''):'<p class="note vacio">Tu pedido está vacío.</p>';
   $('wa').href='https://wa.me/'+(asesor?asesor.tel:'')+'?text='+encodeURIComponent(orderText(src));
   $('wa').textContent=asesor?'Enviar a '+asesor.nombre+' por WhatsApp':'Enviar por WhatsApp';
   $('acts').hidden=!L.length;$('vaciar').hidden=!lines().length;
@@ -458,12 +458,16 @@ function tick(){
 async function dispTodo(){
   await sbListo;if(!sb)return {error:'sin_conexion'};
   const all=[];
-  try{for(let d=0;d<10000;d+=1000){const r=await sb.rpc('catalogo_disponible',{}).range(d,d+999);if(r.error)return {error:r.error};all.push(...(r.data||[]));if(!r.data||r.data.length<1000)break}}catch(e){return {error:e}}
+  try{for(let d=0;d<10000;d+=4000){
+    const ps=await Promise.all([0,1,2,3].map(i=>sb.rpc('catalogo_disponible',{}).range(d+i*1000,d+i*1000+999)));
+    let fin=false;for(const r of ps){if(r.error)return {error:r.error};all.push(...(r.data||[]));if(!r.data||r.data.length<1000){fin=true;break}}
+    if(fin)break}}catch(e){return {error:e}}
   return {data:all};
 }
 async function rpc(fn,args){await sbListo;if(!sb)return {error:'sin_conexion'};try{return await sb.rpc(fn,args)}catch(e){return {error:e}}}
 // El pedido siempre sale de lo que el servidor tiene apartado para esta persona
 async function sync(){
+  if(pend>0)return;
   const [a,b]=await Promise.all([dispTodo(),rpc('catalogo_mis_reservas',{p_sesion:ses})]);
   if(!a.error&&Array.isArray(a.data)){const m={};for(const r of a.data){(m[r.sku]=m[r.sku]||{})[r.talla]={d:r.disponible,libera:r.libera,precio:r.precio}}disp=m;ls.set('bk-disp',{t:Date.now(),m})}
   if(!b.error&&Array.isArray(b.data)){const c={};let mx=0;for(const x of b.data){const id=paginaDe(x.sku,x.talla);if(!id)continue;const k=id+'|'+x.talla;c[k]=(c[k]||0)+x.cantidad;mx=Math.max(mx,new Date(x.vence).getTime())}cart=c;vence=mx}
@@ -474,24 +478,24 @@ async function apartar(p){
   const sel=Object.entries(pick[p.id]||{}).filter(([t,q])=>q>0);if(!sel.length||busy)return;
   busy=true;render();let ok=0;
   if(!lines().length)enviado=null,ls.set('bk-enviado',null);
-  for(const [t,q] of sel){
-    pagina[p.sku+'|'+t]=p.id;
-    const r=await rpc('catalogo_reservar',{p_sesion:ses,p_sku:p.sku,p_talla:Number(t),p_cantidad:q,p_origen:pub});
-    if(r.data&&r.data.ok)ok+=q;else aviso(r,t);
-  }
+  for(const [t] of sel)pagina[p.sku+'|'+t]=p.id;
+  const rs=await Promise.all(sel.map(([t,q])=>rpc('catalogo_reservar',{p_sesion:ses,p_sku:p.sku,p_talla:Number(t),p_cantidad:q,p_origen:pub})));
+  sel.forEach(([t,q],i)=>{const r=rs[i];if(r.data&&r.data.ok)ok+=q;else aviso(r,t)});
   ls.set('bk-pagina',pagina);pick[p.id]={};busy=false;
   if(ok)toast(`Apartamos ${ok} ${ok===1?'prenda':'prendas'} de ${p.nombre} ${p.color} por 15 minutos.`,true);
   await sync();
 }
-async function ajustar(k,q){
-  if(busy)return;const [id,t]=k.split('|');const p=byId[id];busy=true;
-  const antes=cart[k]||0;cart[k]=q;renderCart();
-  const r=await rpc('catalogo_ajustar',{p_sesion:ses,p_sku:p.sku,p_talla:Number(t),p_cantidad:q,p_origen:pub});
-  busy=false;
-  if(!(r.data&&r.data.ok)){cart[k]=antes;aviso(r,t)}else if(q===0)toast(`Quitamos ${p.nombre} ${p.color} talla ${tl(t)} de tu pedido.`);
-  await sync();
+const cola={};let pend=0,tSync=0;
+function ajustar(k,q){
+  const [id,t]=k.split('|');const p=byId[id];
+  cart[k]=q;renderCart();                       // se ve al instante; el servidor se actualiza en segundo plano
+  pend++;
+  cola[k]=(cola[k]||Promise.resolve()).then(async()=>{
+    const r=await rpc('catalogo_ajustar',{p_sesion:ses,p_sku:p.sku,p_talla:Number(t),p_cantidad:q,p_origen:pub});
+    if(!(r.data&&r.data.ok))aviso(r,t);else if(q===0)toast(`Quitamos ${p.nombre} ${p.color} talla ${tl(t)} de tu pedido.`);
+  }).finally(()=>{pend--;if(!pend){clearTimeout(tSync);tSync=setTimeout(sync,300)}});
 }
-async function vaciar(){if(busy)return;busy=true;const L=lines();cart={};renderCart();for(const l of L)await rpc('catalogo_ajustar',{p_sesion:ses,p_sku:l.p.sku,p_talla:Number(l.t),p_cantidad:0,p_origen:pub});busy=false;toast('Vaciamos tu pedido y liberamos las prendas.');await sync()}
+async function vaciar(){if(busy)return;busy=true;const L=lines();cart={};renderCart();await Promise.all(L.map(l=>rpc('catalogo_ajustar',{p_sesion:ses,p_sku:l.p.sku,p_talla:Number(l.t),p_cantidad:0,p_origen:pub})));busy=false;toast('Vaciamos tu pedido y liberamos las prendas.');await sync()}
 async function confirmar(){if(!lines().length)return;enviado={...cart};ls.set('bk-enviado',enviado);const r=await rpc('catalogo_confirmar',{p_sesion:ses,p_origen:pub});await sync()}
 function abrir(){$('drawer').hidden=false;document.body.style.overflow='hidden';renderCart();$('back').focus();if(lines().length)rpc('catalogo_enviando',{p_sesion:ses,p_origen:pub})}
 function menu(v){$('menu').hidden=!v;document.body.style.overflow=v?'hidden':'';if(v)$('mclose').focus();else if(!$('drawer').hidden)document.body.style.overflow='hidden'}
