@@ -1,5 +1,5 @@
 {
- "_leeme": "Un local por entrada. La clave es la que va en el link: /?a=clave. tel va con indicativo y sin signos. El catalogo, el inventario y las reservas son los mismos para todos; solo cambia el WhatsApp al que se envia el pedido. Pasto se agrega cuando tenga su catalogo.",
+ "_leeme": "Un local por entrada. La clave es la que va en el link: /?a=clave. tel va con indicativo y sin signos. El catalogo, el inventario y las reservas son los mismos para todos; solo cambia el WhatsApp al que se envia el pedido.",
  "asesores": {
   "contenedor": {
    "nombre": "Bentley Kids Contenedor",
@@ -16,6 +16,14 @@
   "1156": {
    "nombre": "Bentley Local 1156",
    "tel": "573006785713"
+  },
+  "pasto": {
+   "nombre": "Bentley Kids Pasto",
+   "tel": "573004461512"
+  },
+  "online": {
+   "nombre": "Bentley Kids Online",
+   "tel": "573001102013"
   }
  }
 }
