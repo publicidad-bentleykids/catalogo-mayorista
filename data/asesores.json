@@ -1,4 +1,21 @@
 {
-  "_leeme": "Un asesor por entrada. La clave es la que va en el link: /?a=clave. tel va con indicativo y sin signos (ej. 573001234567). Mientras no haya asesores, el botón abre WhatsApp para que el cliente escoja el chat.",
-  "asesores": {}
+ "_leeme": "Un local por entrada. La clave es la que va en el link: /?a=clave. tel va con indicativo y sin signos. El catalogo, el inventario y las reservas son los mismos para todos; solo cambia el WhatsApp al que se envia el pedido. Pasto se agrega cuando tenga su catalogo.",
+ "asesores": {
+  "contenedor": {
+   "nombre": "Bentley Kids Contenedor",
+   "tel": "573004461470"
+  },
+  "neos": {
+   "nombre": "Bentley Neos",
+   "tel": "573009543561"
+  },
+  "2408": {
+   "nombre": "Bentley Kids 2408",
+   "tel": "573006443953"
+  },
+  "1156": {
+   "nombre": "Bentley Local 1156",
+   "tel": "573006785713"
+  }
+ }
 }
