@@ -187,6 +187,20 @@ header{grid-template-columns:auto minmax(0,1fr) auto}
 .hold{font-weight:600}
 .rm{border:0!important;background:none;color:var(--mut);text-decoration:underline;font-weight:600;min-height:0;padding:2px!important}
 .vacio{padding:24px 0;text-align:center;font-size:15px}
+
+/* ===== Tallas compactas ===== */
+.sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:40px;padding:6px 4px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;font-weight:700;font-size:14px;line-height:1.15}
+.chip i{font-style:normal;font-weight:500;font-size:10.5px;color:rgba(255,255,255,.65)}
+.chip i.low{color:#ffb4a8}.chip i.mio{color:#e6c47b}
+.chip.on{background:#e6c47b;border-color:#e6c47b;color:#0a2517}
+.chip.on i{color:#0a2517}
+.chip.off{opacity:.45;text-decoration:line-through;text-decoration-thickness:1px}
+.chip.off i{text-decoration:none}
+.chip:disabled{cursor:default}
+.sel{display:flex;justify-content:space-between;align-items:center;background:rgba(230,196,123,.12);border:1px solid rgba(230,196,123,.5);border-radius:10px;padding:4px 6px 4px 12px}
+.sel b{color:#fff;font-size:15px}
+.fi{gap:10px}
 </style>
 </head>
 <body data-g="nino">
@@ -312,7 +326,7 @@ const PH=141.4;
 function altoTexto(p,fs,tieneFrase,tieneTela){
   const maxC=Math.floor(35/(0.4*fs));let lin=1,cur=0;
   for(const w of p.nombre.split(/\s+/)){if(cur&&cur+1+w.length>maxC){lin++;cur=w.length}else cur+=(cur?1:0)+w.length}
-  return 13+lin*fs*.92+3.2+4.8+11+(tieneFrase?10:0)+(tieneTela?10:0);
+  return 13+lin*fs*.92+6.6+3.2+4.8+11+(tieneFrase?10:0)+(tieneTela?10:0);
 }
 // Busca el tamaño más grande posible del niño sin tocar el texto, el logo ni el sello (usa la silueta guardada por franjas)
 function colocar(c,lado,tb,pies){
@@ -350,6 +364,7 @@ function vivo(p){
   const {H,W,bot,left}=Lp;
   return `<div class="pv${cl?' '+cl:''} ${lado}"><div class="tx"><h3>${esc(p.nombre)}</h3><div class="co">${esc(p.color)}</div><div class="reg"></div>${p.fref?`<div class="rfb">Foto referencial</div>`:''}
   ${p.frase?`<div class="fila">${ICO.cam}<span>${esc(p.frase)}</span></div>`:''}
+  <div class="fila">${ICO.reg}<span>Tallas<br>${esc(ts.map(tl).join('-'))}</span></div>
   ${p.tela?`<div class="fila">${ICO.tela}<span>${esc(p.tela)}</span></div>`:''}</div>
   ${pies?`<span class="sh" style="width:${(W*.9).toFixed(1)}cqw;left:${(left+W*.05).toFixed(1)}cqw"></span>`:''}
   <img class="su" src="img/nuevos/${esc(p.id)}.webp?v=${c.v||1}" style="width:${W.toFixed(1)}cqw;height:${H.toFixed(1)}cqw;left:${left.toFixed(1)}cqw;bottom:${bot}cqw" width="${c.w}" height="${c.h}" loading="lazy" decoding="async" alt="${esc(p.nombre+' '+p.color)}">
@@ -364,10 +379,12 @@ function card(p){
   <div class="fi">
     <div class="price">${precioDe(p)?fmt(precioDe(p)):'Consultar'}<small>c/u</small></div>
     <div class="sizes">${ts.map(t=>{const left=libre(p,t);const q=(pick[p.id]||{})[t]||0;const lib=disp?.[p.sku]?.[t]?.libera;const mio=cart[p.id+'|'+t]||0;
+      const nom=TLAB[t]?'Talla '+TLAB[t].toLowerCase():'Talla '+t;
       const st=left<=0?(mio?'':lib?'Apartada':'Agotada'):left<=5?'Quedan '+left:'';
-      return `<div class="sz${left<=0&&!mio?' off':''}${q||mio?' on':''}"><b>${esc(TLAB[t]||t)}</b>${st?`<em class="${left>0&&left<=2?'low':''}">${st}</em>`:''}${left<=0&&lib&&!mio?`<em class="rel" data-lib="${esc(lib)}"></em>`:''}${mio?`<em class="mio">En pedido: ${mio}</em>`:''}
-      <div class="step"><button data-a="-" data-p="${p.id}" data-t="${t}" aria-label="Menos ${tl(t)}" ${q<=0?'disabled':''}>−</button><span>${q}</span><button data-a="+" data-p="${p.id}" data-t="${t}" aria-label="Más ${tl(t)}" ${q>=left?'disabled':''}>+</button></div></div>`}).join('')}</div>
-    <button class="add" data-add="${p.id}" ${sel&&!busy?'':'disabled'}>${sel?`Agregar ${sel} ${sel===1?'prenda':'prendas'} al pedido`:'Elige tus tallas'}</button>
+      return `<button class="chip${q?' on':''}${left<=0?' off':''}" data-a="+" data-p="${p.id}" data-t="${t}" ${q>=left?'disabled':''} aria-label="Agregar ${esc(nom)}"><span>${esc(nom)}</span>${mio?`<i class="mio">en pedido ${mio}</i>`:st?`<i class="${left>0&&left<=2?'low':''}">${st}</i>`:''}</button>`}).join('')}</div>
+    ${ts.filter(t=>((pick[p.id]||{})[t]||0)>0).map(t=>{const q=pick[p.id][t],left=libre(p,t);const nom=TLAB[t]?'Talla '+TLAB[t].toLowerCase():'Talla '+t;
+      return `<div class="sel"><b>${esc(nom)}</b><div class="step"><button data-a="-" data-p="${p.id}" data-t="${t}" aria-label="Menos ${esc(nom)}">−</button><span>${q}</span><button data-a="+" data-p="${p.id}" data-t="${t}" aria-label="Más ${esc(nom)}" ${q>=left?'disabled':''}>+</button></div></div>`}).join('')}
+    <button class="add" data-add="${p.id}" ${sel&&!busy?'':'disabled'}>${sel?`Agregar ${sel} ${sel===1?'prenda':'prendas'} al pedido`:'Toca las tallas que quieres'}</button>
   </div></article>`;
 }
 const cache=new Map();
