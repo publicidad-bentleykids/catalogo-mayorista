@@ -28,7 +28,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hue2);z-index:30}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--hue2);color:#fff;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding-block:8px;transition:transform .28s ease}
-header.oculto{transform:translateY(-110%)}
 .brand{display:flex;flex-direction:column;min-width:0}
 .brand b{font-family:"Bebas Neue",sans-serif;font-size:28px;line-height:1;letter-spacing:1px}
 .brand span{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#e6c47b;font-weight:700;margin-top:2px}
@@ -39,7 +38,6 @@ header.oculto{transform:translateY(-110%)}
 .cartbtn .ctm:empty{display:none}
 .cartbtn.has{background:#ffb703;border-color:#ffb703;color:#1d1d1b}
 .cartbtn.has .badge{display:block}
-.cartbtn.has .cl{display:inline}
 .cartbtn.bump{animation:bump .6s}
 @keyframes bump{30%{transform:scale(1.18)}60%{transform:scale(.95)}}
 #cartbar{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:34;margin-inline:auto;max-width:560px}
@@ -201,13 +199,23 @@ header{grid-template-columns:auto minmax(0,1fr) auto}
 .sel{display:flex;justify-content:space-between;align-items:center;background:rgba(230,196,123,.12);border:1px solid rgba(230,196,123,.5);border-radius:10px;padding:4px 6px 4px 12px}
 .sel b{color:#fff;font-size:15px}
 .fi{gap:10px}
+
+/* ===== v6: header fijo compacto y tallas en recuadros ===== */
+.brand{border:0;background:none;color:#fff;padding:0;text-align:left;cursor:pointer}
+.brand b{white-space:nowrap;font-size:26px}
+.cartbtn .cl{display:none!important}
+.cartbtn{padding:6px 14px 6px 12px}
+.sizes{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+.sz{padding:8px 6px 8px;gap:4px}
+.sz b{font-size:14px}
+.sz em{min-height:0}
 </style>
 </head>
 <body data-g="nino">
 
 <header class="pad">
   <button class="menubtn" id="openmenu" aria-label="Abrir menú de categorías"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
-  <div class="brand"><b>Bentley Kids</b><span id="gtag">Niños</span></div>
+  <button class="brand" id="home" aria-label="Bentley Kids: recargar el catálogo"><b>Bentley Kids</b><span id="gtag">Niños</span></button>
   <button class="cartbtn" id="opencart" aria-label="Abrir mi pedido"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h7.6a1.6 1.6 0 0 0 1.6-1.2L19.8 8H6.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.2" r="1.5" fill="currentColor"/><circle cx="16.5" cy="19.2" r="1.5" fill="currentColor"/></svg><span class="cl">Mi pedido</span><span class="badge" id="ccount">0</span><span class="ctm" id="ctimer"></span></button>
 </header>
 
@@ -379,12 +387,10 @@ function card(p){
   <div class="fi">
     <div class="price">${precioDe(p)?fmt(precioDe(p)):'Consultar'}<small>c/u</small></div>
     <div class="sizes">${ts.map(t=>{const left=libre(p,t);const q=(pick[p.id]||{})[t]||0;const lib=disp?.[p.sku]?.[t]?.libera;const mio=cart[p.id+'|'+t]||0;
-      const nom=TLAB[t]?'Talla '+TLAB[t].toLowerCase():'Talla '+t;
-      const st=left<=0?(mio?'':lib?'Apartada':'Agotada'):left<=5?'Quedan '+left:'';
-      return `<button class="chip${q?' on':''}${left<=0?' off':''}" data-a="+" data-p="${p.id}" data-t="${t}" ${q>=left?'disabled':''} aria-label="Agregar ${esc(nom)}"><span>${esc(nom)}</span>${mio?`<i class="mio">en pedido ${mio}</i>`:st?`<i class="${left>0&&left<=2?'low':''}">${st}</i>`:''}</button>`}).join('')}</div>
-    ${ts.filter(t=>((pick[p.id]||{})[t]||0)>0).map(t=>{const q=pick[p.id][t],left=libre(p,t);const nom=TLAB[t]?'Talla '+TLAB[t].toLowerCase():'Talla '+t;
-      return `<div class="sel"><b>${esc(nom)}</b><div class="step"><button data-a="-" data-p="${p.id}" data-t="${t}" aria-label="Menos ${esc(nom)}">−</button><span>${q}</span><button data-a="+" data-p="${p.id}" data-t="${t}" aria-label="Más ${esc(nom)}" ${q>=left?'disabled':''}>+</button></div></div>`}).join('')}
-    <button class="add" data-add="${p.id}" ${sel&&!busy?'':'disabled'}>${sel?`Agregar ${sel} ${sel===1?'prenda':'prendas'} al pedido`:'Toca las tallas que quieres'}</button>
+      const lab=left<=0?(mio?'Ya está en tu pedido':lib?'Apartada por otro cliente':'Sin unidades'):left<=5?'Quedan '+left:'Disponible';
+      return `<div class="sz${left<=0&&!mio?' off':''}${q||mio?' on':''}"><b>${TLAB[t]?'Talla '+TLAB[t].toLowerCase():'Talla '+t}</b><em class="${left>0&&left<=2&&!mio?'low':''}">${lab}</em>${left<=0&&lib&&!mio?`<em class="rel" data-lib="${esc(lib)}"></em>`:''}${mio?`<em class="mio">${mio} en tu pedido</em>`:''}
+      <div class="step"><button data-a="-" data-p="${p.id}" data-t="${t}" aria-label="Menos ${tl(t)}" ${q<=0?'disabled':''}>−</button><span>${q}</span><button data-a="+" data-p="${p.id}" data-t="${t}" aria-label="Más ${tl(t)}" ${q>=left?'disabled':''}>+</button></div></div>`}).join('')}</div>
+    <button class="add" data-add="${p.id}" ${sel&&!busy?'':'disabled'}>Apartar y agregar al pedido</button>
   </div></article>`;
 }
 const cache=new Map();
@@ -489,7 +495,6 @@ async function vaciar(){if(busy)return;busy=true;const L=lines();cart={};renderC
 async function confirmar(){if(!lines().length)return;enviado={...cart};ls.set('bk-enviado',enviado);const r=await rpc('catalogo_confirmar',{p_sesion:ses,p_origen:pub});await sync()}
 function abrir(){$('drawer').hidden=false;document.body.style.overflow='hidden';renderCart();$('back').focus();if(lines().length)rpc('catalogo_enviando',{p_sesion:ses,p_origen:pub})}
 function menu(v){$('menu').hidden=!v;document.body.style.overflow=v?'hidden':'';if(v)$('mclose').focus();else if(!$('drawer').hidden)document.body.style.overflow='hidden'}
-{let ly=scrollY;addEventListener('scroll',()=>{const y=scrollY,h=document.querySelector('header');if(y>140&&y>ly+8)h.classList.add('oculto');else if(y<ly-8||y<=140)h.classList.remove('oculto');ly=y},{passive:true})}
 function cerrar(){$('drawer').hidden=true;document.body.style.overflow='';tick();$('opencart').focus()}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,a');if(!b)return;
@@ -501,6 +506,7 @@ document.addEventListener('click',e=>{
   else if(b.id==='t-nino'||b.id==='t-nina'){g=b.id.slice(2);render();scrollTo({top:0});menu(false)}
   else if(b.id==='opencart'||b.id==='barbtn'||b.id==='toastver'){abrir()}
   else if(b.id==='back'){cerrar()}
+  else if(b.id==='home'){location.reload()}
   else if(b.id==='openmenu'){menu(true)}
   else if(b.id==='mclose'){menu(false)}
   else if(b.closest('#menulist')){menu(false)}

@@ -1,6 +1,6 @@
 // Guarda imágenes, fuentes y datos en el teléfono: las visitas siguientes abren casi al instante.
 // Las imágenes y los datos se muestran de inmediato desde lo guardado y se refrescan por detrás.
-const V='bk-v5';
+const V='bk-v6';
 const SWR=/\/(img|fonts|data)\//;
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==V)await caches.delete(k);await self.clients.claim()})())});
