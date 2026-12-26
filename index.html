@@ -587,9 +587,14 @@ function secciones(L){
   if(!L.length)return;
   for(const p of L)if(p.rank==null)p.rank=unid(p);
   const gr=[];
-  const nv=L.filter(p=>p.reciente).sort((a,b)=>b.creado.localeCompare(a.creado));
+  // Lo nuevo: lo creado en los últimos 30 días; si hay menos de 10, se completa con lo más reciente de los últimos 90 días
+  const edad=p=>(Date.now()-new Date(p.creado||0).getTime())/864e5;
+  const orden=[...L].sort((x,y)=>(y.creado||'').localeCompare(x.creado||''));
+  const esNuevo=new Set(orden.filter(p=>edad(p)<30).map(p=>p.id));
+  for(const p of orden){if(esNuevo.size>=10)break;if(edad(p)<90)esNuevo.add(p.id)}
+  const nv=orden.filter(p=>esNuevo.has(p.id));
   if(nv.length)gr.push({k:'nuevo',t:'Lo nuevo',d:'',l:nv});
-  const pc={};for(const p of L.filter(p=>!p.reciente))(pc[p.cat]=pc[p.cat]||[]).push(p);
+  const pc={};for(const p of L.filter(p=>!esNuevo.has(p.id)))(pc[p.cat]=pc[p.cat]||[]).push(p);
   for(const c of Object.keys(pc).sort((a,b)=>{const i=ORDEN.indexOf(a),j=ORDEN.indexOf(b);return (i<0?99:i)-(j<0?99:j)||a.localeCompare(b)}))
     gr.push({k:slugc(c),t:c,d:'',l:pc[c].sort((a,b)=>b.rank-a.rank||a.id.localeCompare(b.id))});
   const clave=gr.map(x=>x.k).join(',')+'|'+g;
