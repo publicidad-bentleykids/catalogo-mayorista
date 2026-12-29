@@ -217,13 +217,27 @@ header{grid-template-columns:auto minmax(0,1fr) auto}
 .gr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px 10px;padding:6px 0;border-top:1px dashed var(--line)}
 .gr .gt{font-weight:600}.gr .gv{text-align:right;min-width:72px}.gr .gq{color:var(--mut)}
 .gr .lnq{margin:0}
+
+/* ===== v7: selector de catalogo siempre visible ===== */
+header{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"menu brand cart" "tabs tabs tabs";gap:8px 10px;padding-block:8px 10px}
+.menubtn{grid-area:menu}.brand{grid-area:brand}.cartbtn{grid-area:cart}
+.brand b{white-space:nowrap}
+.gtabs{grid-area:tabs;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(255,255,255,.12);border-radius:999px;padding:4px}
+.gtabs button{border:0;border-radius:999px;background:transparent;color:#fff;font-weight:700;font-size:15px;min-height:42px;padding:0 8px;white-space:nowrap;transition:background .2s,color .2s}
+.gtabs button[aria-pressed=true]{background:#e6c47b;color:#0a2517;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+@media(max-width:360px){.gtabs button{font-size:13.5px}}
+@media(min-width:900px){header{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"menu brand tabs cart";gap:14px 18px;padding-block:10px}.gtabs{justify-self:center;width:min(460px,100%)}.gtabs button{font-size:16px;min-height:44px}}
+.mtit{margin:0;font-weight:700;color:var(--mut);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.otro{margin:14px 0 4px;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:999px;font-weight:700;font-size:16px;padding:12px 22px;min-height:48px}
+@media(max-width:700px){.otro{width:100%;max-width:420px;display:block;margin-inline:auto}}
 </style>
 </head>
 <body data-g="nino">
 
 <header class="pad">
   <button class="menubtn" id="openmenu" aria-label="Abrir menú de categorías"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
-  <button class="brand" id="home" aria-label="Bentley Kids: recargar el catálogo"><b>Bentley Kids</b><span id="gtag">Niños</span></button>
+  <button class="brand" id="home" aria-label="Bentley Kids: recargar el catálogo"><b>Bentley Kids</b></button>
+  <div class="gtabs" role="group" aria-label="Elige el catálogo"><button id="t-nino" aria-pressed="true">Catálogo Niños</button><button id="t-nina" aria-pressed="false">Catálogo Niñas</button></div>
   <button class="cartbtn" id="opencart" aria-label="Abrir mi pedido"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h7.6a1.6 1.6 0 0 0 1.6-1.2L19.8 8H6.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.2" r="1.5" fill="currentColor"/><circle cx="16.5" cy="19.2" r="1.5" fill="currentColor"/></svg><span class="cl">Mi pedido</span><span class="badge" id="ccount">0</span><span class="ctm" id="ctimer"></span></button>
 </header>
 
@@ -232,6 +246,7 @@ header{grid-template-columns:auto minmax(0,1fr) auto}
   <div>
     <h1 id="covtitle" class="sr">Catálogo Niños</h1>
     <p class="lead">Precios mayoristas con IVA incluido. Lo que agregas queda apartado para ti 15 minutos.</p>
+    <button class="otro" id="otro"></button>
     <div class="facts"><div><b id="f1">0</b><span>referencias disponibles</span></div><div><b id="f2">0</b><span>con curva completa</span></div></div>
   </div>
 </section>
@@ -243,10 +258,7 @@ header{grid-template-columns:auto minmax(0,1fr) auto}
 <div id="menu" hidden>
   <div class="mpanel" role="dialog" aria-modal="true" aria-label="Menú del catálogo">
     <div class="mhead"><b>Bentley Kids</b><button id="mclose" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
-    <div class="mtabs" role="group" aria-label="Catálogo">
-      <button id="t-nino" aria-pressed="true">Niños</button>
-      <button id="t-nina" aria-pressed="false">Niñas</button>
-    </div>
+    <p class="mtit" id="mtit">Categorías</p>
     <nav id="menulist" aria-label="Categorías"></nav>
   </div>
 </div>
@@ -302,7 +314,7 @@ const asesoresListo=fetch('data/asesores.json').then(r=>r.json()).then(j=>{
   const s=ls.get('bk-asesor',null);if(s&&A[s]&&/^\d{8,15}$/.test(String(A[s].tel||'')))asesor={clave:s,nombre:A[s].nombre||'tu asesor',tel:String(A[s].tel)};
   if(asesor)renderCart();
 }).catch(()=>{});
-let g='nino';
+let g=(()=>{const q=(new URLSearchParams(location.search).get('g')||'').toLowerCase();if(/^nina/.test(q))return 'nina';if(/^nino/.test(q))return 'nino';return ls.get('bk-g','nino')==='nina'?'nina':'nino'})();
 const byId={};
 const genOk=p=>p.g===g||p.g==='ambos';
 let pagina=ls.get('bk-pagina',{});    // "sku|talla" -> id de la página desde donde se apartó
@@ -409,7 +421,7 @@ function pintar(cont,list){
   for(const p of list){const h=card(p);if(cache.get(p.id)!==h){cache.set(p.id,h);const el=$('c-'+p.id);if(el){const n=document.createElement('div');n.innerHTML=h;el.replaceWith(n.firstElementChild)}}}
 }
 function render(){
-  document.body.dataset.g=g;$('gtag').textContent=g==='nino'?'Niños':'Niñas';
+  document.body.dataset.g=g;$('mtit').textContent='Categorías · '+(g==='nino'?'Niños':'Niñas');$('otro').textContent=g==='nino'?'Ver Catálogo Niñas  →':'Ver Catálogo Niños  →';
   $('t-nino').setAttribute('aria-pressed',g==='nino');$('t-nina').setAttribute('aria-pressed',g==='nina');
   {const n=g==='nino'?'portada-ninos':'portada-ninas';const pc=$('coverpic');if(pc.dataset.g!==g){pc.dataset.g=g;const s=pc.querySelectorAll('source');s[0].srcset=`img/${n}-480.avif 480w, img/${n}-800.avif 800w`;s[1].srcset=`img/${n}-480.webp 480w, img/${n}-800.webp 800w`;$('coverimg').src=`img/${n}-800.webp`}}
   $('covtitle').textContent=g==='nino'?'Catálogo Niños':'Catálogo Niñas';
@@ -515,7 +527,7 @@ document.addEventListener('click',e=>{
   else if(b.dataset.q){const k=b.dataset.k;ajustar(k,Math.max(0,(cart[k]||0)+(b.dataset.q==='+'?1:-1)))}
   else if(b.dataset.rm){ajustar(b.dataset.rm,0)}
   else if(b.id==='vaciar'){vaciar()}
-  else if(b.id==='t-nino'||b.id==='t-nina'){g=b.id.slice(2);render();scrollTo({top:0});menu(false)}
+  else if(b.id==='t-nino'||b.id==='t-nina'||b.id==='otro'){g=b.id==='otro'?(g==='nino'?'nina':'nino'):b.id.slice(2);ls.set('bk-g',g);render();scrollTo({top:0});menu(false)}
   else if(b.id==='opencart'||b.id==='barbtn'||b.id==='toastver'){abrir()}
   else if(b.id==='back'){cerrar()}
   else if(b.id==='home'){location.reload()}
