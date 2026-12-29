@@ -240,6 +240,37 @@ header{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"menu b
 .szb.agot b{text-decoration:line-through;text-decoration-thickness:1px}
 .szb em{font-style:normal;font-size:11px;color:rgba(255,255,255,.75)}
 .sz.on{grid-column:span 1}
+
+/* ===== v9: acabado mas fino ===== */
+.card{border-radius:20px;border:1px solid rgba(226,190,117,.45);box-shadow:0 18px 40px -18px rgba(10,37,23,.55),0 2px 0 rgba(226,190,117,.18) inset;background:#0a2517}
+.grid{gap:26px;align-items:start}
+.fi{position:relative;padding:18px 16px 18px;gap:14px;background:radial-gradient(120% 90% at 50% 0%,#14442b 0%,#0c2c1b 55%,#0a2517 100%)}
+.fi::before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(226,190,117,.7),transparent)}
+.fi .price{font-size:38px;letter-spacing:.5px;color:#f0d392;justify-content:center;gap:8px}
+.fi .price small{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.sizes{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:stretch}
+@media(max-width:340px){.sizes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.szb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:68px;padding:8px 4px 6px;border-radius:14px;border:1px solid rgba(226,190,117,.38);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:#fff}
+.szb small{font-family:Montserrat,sans-serif;font-size:9px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.szb b{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:30px;line-height:1;letter-spacing:.5px;color:#fff;margin-top:2px}
+.szb b.txt{font-size:19px;margin-top:6px}
+.szb .plus{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;background:linear-gradient(180deg,#f0d392,#d8ab5e);color:#0a2517;font-size:17px;font-weight:700;display:grid;place-items:center;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.szb:active{transform:scale(.97)}
+.szb.agot{opacity:.45;border-style:dashed}
+.szb.agot b{text-decoration:line-through;text-decoration-thickness:1px}
+.szb.agot em{font-style:normal;font-size:10px;margin-top:1px;color:rgba(255,255,255,.8)}
+.sz.on{grid-column:1/-1;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 16px;border-radius:14px;border:1px solid #e6c47b;background:linear-gradient(90deg,rgba(230,196,123,.2),rgba(230,196,123,.06))}
+.sz.on .si{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
+.sz.on .si b{font-size:17px;color:#fff}
+.sz.on .si em{font-size:12px;color:rgba(255,255,255,.78)}
+.sz.on .si em.low{color:#ffb4a8}.sz.on .si em.mio{color:#f0d392}
+.sz.on .step{gap:6px}
+.sz.on .step button{width:38px;height:38px;font-size:20px;background:rgba(255,255,255,.16)}
+.sz.on .step span{min-width:26px;font-size:20px;font-weight:700}
+.add{min-height:52px;border-radius:14px;font-size:16px;font-weight:700;letter-spacing:.01em;background:linear-gradient(180deg,#f3d89b,#dcb066);color:#0a2517;box-shadow:0 8px 18px -8px rgba(0,0,0,.6)}
+.add:disabled{background:rgba(255,255,255,.07);color:rgba(255,255,255,.5);box-shadow:none;border:1px dashed rgba(226,190,117,.35)}
+.sec>h2{position:relative;padding-bottom:10px;margin-bottom:6px}
+.sec>h2::after{content:"";position:absolute;left:0;bottom:0;width:44px;height:3px;border-radius:3px;background:linear-gradient(90deg,#d8ab5e,#f0d392)}
 </style>
 </head>
 <body data-g="nino">
@@ -417,13 +448,13 @@ function card(p){
   <div class="fi">
     <div class="price">${precioDe(p)?fmt(precioDe(p)):'Consultar'}<small>c/u</small></div>
     <div class="sizes">${ts.map(t=>{const left=libre(p,t);const q=(pick[p.id]||{})[t]||0;const lib=disp?.[p.sku]?.[t]?.libera;const mio=cart[p.id+'|'+t]||0;
-      const nom=TLAB[t]?'Talla '+TLAB[t].toLowerCase():'Talla '+t;
-      if(left<=0&&!mio&&!q)return `<div class="szb agot"><b>${esc(nom)}</b><em>${lib?'Apartada':'Agotada'}</em>${lib?`<em class="rel" data-lib="${esc(lib)}"></em>`:''}</div>`;
-      if(!q&&!mio)return `<button class="szb" data-a="+" data-p="${p.id}" data-t="${t}" aria-label="Agregar ${esc(nom)}"><b>${esc(nom)}</b><span class="plus" aria-hidden="true">+</span></button>`;
+      const nom=TLAB[t]?'Talla '+TLAB[t].toLowerCase():'Talla '+t;const num=TLAB[t]||t;
+      if(left<=0&&!mio&&!q)return `<div class="szb agot"><small>Talla</small><b>${esc(num)}</b><em>${lib?'Apartada':'Agotada'}</em>${lib?`<em class="rel" data-lib="${esc(lib)}"></em>`:''}</div>`;
+      if(!q&&!mio)return `<button class="szb" data-a="+" data-p="${p.id}" data-t="${t}" aria-label="Agregar ${esc(nom)}"><small>Talla</small><b${TLAB[t]?' class="txt"':''}>${esc(num)}</b><span class="plus" aria-hidden="true">+</span></button>`;
       const quedan=Math.max(0,left-q);
-      return `<div class="sz on"><b>${esc(nom)}</b><em class="${quedan>0&&quedan<=2?'low':''}">${quedan>0?'Quedan '+quedan:'Sin más unidades'}</em>${mio?`<em class="mio">${mio} en tu pedido</em>`:''}
+      return `<div class="sz on"><div class="si"><b>${esc(nom)}</b><em class="${quedan>0&&quedan<=2?'low':''}">${quedan>0?'Quedan '+quedan:'Sin más unidades'}</em>${mio?`<em class="mio">${mio} ya en tu pedido</em>`:''}</div>
       <div class="step"><button data-a="-" data-p="${p.id}" data-t="${t}" aria-label="Menos ${esc(nom)}" ${q<=0?'disabled':''}>−</button><span>${q}</span><button data-a="+" data-p="${p.id}" data-t="${t}" aria-label="Más ${esc(nom)}" ${q>=left?'disabled':''}>+</button></div></div>`}).join('')}</div>
-    <button class="add" data-add="${p.id}" ${sel&&!busy?'':'disabled'}>Apartar y agregar al pedido</button>
+    <button class="add" data-add="${p.id}" ${sel&&!busy?'':'disabled'}>${sel?`Agregar ${sel} ${sel===1?'prenda':'prendas'} al pedido`:'Elige tu talla'}</button>
   </div></article>`;
 }
 const cache=new Map();
