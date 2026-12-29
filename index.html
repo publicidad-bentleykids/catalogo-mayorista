@@ -230,6 +230,16 @@ header{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"menu b
 .mtit{margin:0;font-weight:700;color:var(--mut);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
 .otro{margin:14px 0 4px;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:999px;font-weight:700;font-size:16px;padding:12px 22px;min-height:48px}
 @media(max-width:700px){.otro{width:100%;max-width:420px;display:block;margin-inline:auto}}
+
+/* ===== v8: tallas compactas, se abren al tocar ===== */
+.sizes{align-items:start;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.szb{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);color:#fff;font-size:14px}
+.szb b{font-weight:700;white-space:nowrap}
+.szb .plus{flex:none;width:24px;height:24px;border-radius:50%;background:#e6c47b;color:#0a2517;display:grid;place-items:center;font-weight:800;font-size:18px;line-height:1}
+.szb.agot{opacity:.5;flex-direction:column;align-items:flex-start;justify-content:center;gap:0}
+.szb.agot b{text-decoration:line-through;text-decoration-thickness:1px}
+.szb em{font-style:normal;font-size:11px;color:rgba(255,255,255,.75)}
+.sz.on{grid-column:span 1}
 </style>
 </head>
 <body data-g="nino">
@@ -407,9 +417,12 @@ function card(p){
   <div class="fi">
     <div class="price">${precioDe(p)?fmt(precioDe(p)):'Consultar'}<small>c/u</small></div>
     <div class="sizes">${ts.map(t=>{const left=libre(p,t);const q=(pick[p.id]||{})[t]||0;const lib=disp?.[p.sku]?.[t]?.libera;const mio=cart[p.id+'|'+t]||0;
-      const lab=left<=0?(mio?'Ya está en tu pedido':lib?'Apartada por otro cliente':'Sin unidades'):left<=5?'Quedan '+left:'Disponible';
-      return `<div class="sz${left<=0&&!mio?' off':''}${q||mio?' on':''}"><b>${TLAB[t]?'Talla '+TLAB[t].toLowerCase():'Talla '+t}</b><em class="${left>0&&left<=2&&!mio?'low':''}">${lab}</em>${left<=0&&lib&&!mio?`<em class="rel" data-lib="${esc(lib)}"></em>`:''}${mio?`<em class="mio">${mio} en tu pedido</em>`:''}
-      <div class="step"><button data-a="-" data-p="${p.id}" data-t="${t}" aria-label="Menos ${tl(t)}" ${q<=0?'disabled':''}>−</button><span>${q}</span><button data-a="+" data-p="${p.id}" data-t="${t}" aria-label="Más ${tl(t)}" ${q>=left?'disabled':''}>+</button></div></div>`}).join('')}</div>
+      const nom=TLAB[t]?'Talla '+TLAB[t].toLowerCase():'Talla '+t;
+      if(left<=0&&!mio&&!q)return `<div class="szb agot"><b>${esc(nom)}</b><em>${lib?'Apartada':'Agotada'}</em>${lib?`<em class="rel" data-lib="${esc(lib)}"></em>`:''}</div>`;
+      if(!q&&!mio)return `<button class="szb" data-a="+" data-p="${p.id}" data-t="${t}" aria-label="Agregar ${esc(nom)}"><b>${esc(nom)}</b><span class="plus" aria-hidden="true">+</span></button>`;
+      const quedan=Math.max(0,left-q);
+      return `<div class="sz on"><b>${esc(nom)}</b><em class="${quedan>0&&quedan<=2?'low':''}">${quedan>0?'Quedan '+quedan:'Sin más unidades'}</em>${mio?`<em class="mio">${mio} en tu pedido</em>`:''}
+      <div class="step"><button data-a="-" data-p="${p.id}" data-t="${t}" aria-label="Menos ${esc(nom)}" ${q<=0?'disabled':''}>−</button><span>${q}</span><button data-a="+" data-p="${p.id}" data-t="${t}" aria-label="Más ${esc(nom)}" ${q>=left?'disabled':''}>+</button></div></div>`}).join('')}</div>
     <button class="add" data-add="${p.id}" ${sel&&!busy?'':'disabled'}>Apartar y agregar al pedido</button>
   </div></article>`;
 }
