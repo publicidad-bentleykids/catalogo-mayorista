@@ -2,7 +2,7 @@
 """Ubica a la persona o la prenda dentro de cada foto de Shopify para que el catálogo la acomode a la izquierda.
 
 La foto NO se edita ni se copia: solo se guarda en data/encuadre.json dónde está el sujeto.
-  { "archivo_de_la_foto": [proporción ancho/alto x1000, x0, x1, y0, y1, fondo liso arriba 1/0, alto del fondo añadido o -1 si va pegada arriba] }   (posiciones en milésimas)
+  { "archivo_de_la_foto": [proporción ancho/alto x1000, x0, x1, y0, y1, fondo liso arriba 1/0, alto del fondo añadido o -1 si va pegada arriba, alto añadido abajo] }   (posiciones en milésimas)
 Si una foto todavía no está aquí, la página la muestra igual, centrada por defecto.
 
 Uso: python tools/encuadre.py            procesa solo las fotos nuevas
@@ -71,7 +71,7 @@ def medir(im, sesion):
     return [f(W, H), f(xs[0], W), f(xs[-1] + 1, W), f(ys[0], H), f(ys[-1] + 1, H)]
 
 
-CABEZA = 30   # medidas de la tarjeta en index/nuevo.html (función acomodo): deben coincidir
+ALTO, CABEZA = 162, 30   # medidas de la tarjeta en index/nuevo.html (función acomodo): deben coincidir
 
 
 def acomodo(e):
@@ -79,15 +79,13 @@ def acomodo(e):
     a, x0, x1, y0, y1 = e[0] / 1000, e[1] / 1000, e[2] / 1000, e[3] / 1000, e[4] / 1000
     sw, sh = max(.12, x1 - x0), max(.2, y1 - y0)
     r, corte = sw * a / sh, y1 >= .985
-    alto = min((54 if r > .5 else 50) / r, 134 - CABEZA) if corte else min(48 / r, 146 - CABEZA)
+    alto = min((54 if r > .5 else 50) / r, 163 - CABEZA) if corte else min(48 / r, 154 - CABEZA)
     H = alto / sh
     return H * a, CABEZA - y0 * H
 
 
-def continuar_arriba(im, falta):
-    """Prolonga SOLO el fondo por encima de la foto (modelo LaMa). La foto original no se toca. falta = alto que falta / ancho."""
-    import numpy as np, onnxruntime as ort
-    from PIL import Image
+def cargar_lama():
+    import onnxruntime as ort
     global _lama
     if "_lama" not in globals():
         m = os.path.expanduser("~/.lama/lama.onnx")
@@ -96,17 +94,53 @@ def continuar_arriba(im, falta):
             urllib.request.urlretrieve("https://huggingface.co/Carve/LaMa-ONNX/resolve/main/lama_fp32.onnx", m)
         op = ort.SessionOptions(); op.intra_op_num_threads = int(os.environ.get("HILOS", 0))
         _lama = ort.InferenceSession(m, op, providers=["CPUExecutionProvider"])
-    w = 512
-    im = im.convert("RGB").resize((w, round(im.height * w / im.width)), Image.LANCZOS)
-    total = min(int(falta * w) + 12, 420); hecho = im; hizo = 0
-    while hizo < total:   # por pasos de máximo 150 px, para que el fondo salga natural
-        ext = min(150, total - hizo)
-        cv = Image.new("RGB", (w, 512)); cv.paste(hecho.crop((0, 0, w, 512 - ext)), (0, ext))
-        mk = np.zeros((1, 1, 512, 512), "f4"); mk[:, :, :ext + 2] = 1
-        r = _lama.run(None, {"image": np.asarray(cv, "f4").transpose(2, 0, 1)[None] / 255, "mask": mk})[0][0].transpose(1, 2, 0)
-        r = Image.fromarray((r * (255 if r.max() <= 2 else 1)).clip(0, 255).astype("uint8")).crop((0, 0, w, ext))
-        n = Image.new("RGB", (w, hecho.height + ext)); n.paste(hecho, (0, ext)); n.paste(r, (0, 0)); hecho = n; hizo += ext
-    return hecho.crop((0, 0, w, total + 4))   # 4 px de traslape con la foto
+    return _lama
+
+def prolongar(im, falta, abajo=False):
+    """Continúa la foto hacia arriba (fondo) o hacia abajo (piso, o una bruma del mismo tono si la foto viene cortada).
+    Devuelve solo el pedazo nuevo: la foto original no se toca. falta = alto que falta / ancho de la foto."""
+    import numpy as np
+    from PIL import Image
+    modelo, w = cargar_lama(), 512
+    hecho = im.convert("RGB").resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+    total, hizo = min(int(falta * w) + 12, 480), 0
+    while hizo < total:   # por pasos cortos, para que salga natural
+        ext = min(130 if abajo else 150, total - hizo)
+        cv, mk = Image.new("RGB", (w, 512)), np.zeros((1, 1, 512, 512), "f4")
+        if abajo:
+            cv.paste(hecho.crop((0, hecho.height - (512 - ext), w, hecho.height)), (0, 0)); mk[:, :, 510 - ext:] = 1
+        else:
+            cv.paste(hecho.crop((0, 0, w, 512 - ext)), (0, ext)); mk[:, :, :ext + 2] = 1
+        r = modelo.run(None, {"image": np.asarray(cv, "f4").transpose(2, 0, 1)[None] / 255, "mask": mk})[0][0].transpose(1, 2, 0)
+        r = Image.fromarray((r * (255 if r.max() <= 2 else 1)).clip(0, 255).astype("uint8"))
+        n = Image.new("RGB", (w, hecho.height + ext))
+        if abajo:
+            n.paste(hecho, (0, 0)); n.paste(r.crop((0, 512 - ext, w, 512)), (0, hecho.height))
+        else:
+            n.paste(hecho, (0, ext)); n.paste(r.crop((0, 0, w, ext)), (0, 0))
+        hecho = n; hizo += ext
+    h = hecho.height   # 4 px de traslape con la foto
+    return hecho.crop((0, h - total - 4, w, h)) if abajo else hecho.crop((0, 0, w, total + 4))
+
+
+def guardar(k, t, carpeta):
+    d = os.path.join(RAIZ, "img", carpeta); os.makedirs(d, exist_ok=True)
+    t.save(os.path.join(d, k + ".webp"), quality=80, method=6)
+    return round(1000 * t.height / t.width)
+
+
+def falta_abajo(e):
+    W, y = acomodo(e)
+    if len(e) > 6 and e[6] == -1:
+        return 0
+    f = ALTO - (y + W / (e[0] / 1000))
+    return f / W if f > .5 and (e[4] >= 985 or not e[5]) else 0
+
+
+def abajo(k, im, e):
+    """Si la foto no llega hasta abajo, crea img/abajo/<foto>.webp y devuelve su alto (milésimas del ancho)."""
+    f = falta_abajo(e)
+    return guardar(k, prolongar(im, f, True), "abajo") if f else 0
 
 
 def arriba(k, im, e):
@@ -114,10 +148,7 @@ def arriba(k, im, e):
     W, y = acomodo(e)
     if e[5] or y < 1:
         return 0
-    t = continuar_arriba(im, y / W)
-    d = os.path.join(RAIZ, "img", "arriba"); os.makedirs(d, exist_ok=True)
-    t.save(os.path.join(d, k + ".webp"), quality=80, method=6)
-    return round(1000 * t.height / t.width)
+    return guardar(k, prolongar(im, y / W), "arriba")
 
 
 def main():
@@ -146,7 +177,8 @@ def main():
                 bg = Image.new("RGBA", im.size, "white"); bg.alpha_composite(im); im = bg.convert("RGB")
                 r = fijo.get(k) or medir(im, ses) or [round(1000 * im.width / im.height), 200, 800, 50, 950]
                 r = r + [fondo_liso(im)]
-                nuevos[k] = r + [-1 if k in fijo["_arriba"] else arriba(k, im, r)]
+                r = r + [-1 if k in fijo["_arriba"] else arriba(k, im, r)]
+                nuevos[k] = r + [abajo(k, im, r)]
             except Exception as e:
                 print("no se pudo:", k, str(e)[:80], file=sys.stderr)
     if o.salida:
