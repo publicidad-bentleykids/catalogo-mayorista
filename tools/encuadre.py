@@ -2,7 +2,7 @@
 """Ubica a la persona o la prenda dentro de cada foto de Shopify para que el catálogo la acomode a la izquierda.
 
 La foto NO se edita ni se copia: solo se guarda en data/encuadre.json dónde está el sujeto.
-  { "archivo_de_la_foto": [proporción ancho/alto x1000, x0, x1, y0, y1] }   (posiciones en milésimas)
+  { "archivo_de_la_foto": [proporción ancho/alto x1000, x0, x1, y0, y1, fondo liso arriba 1/0] }   (posiciones en milésimas)
 Si una foto todavía no está aquí, la página la muestra igual, centrada por defecto.
 
 Uso: python tools/encuadre.py            procesa solo las fotos nuevas
@@ -33,6 +33,15 @@ def fotos():
         if len(filas) < 1000:
             break
     return out
+
+
+def fondo_liso(im):
+    """1 si el borde de arriba es de un solo tono (estudio): ese fondo se puede prolongar sin que se note."""
+    import numpy as np
+    a = np.asarray(im.convert("RGB").resize((60, 90)), dtype=float)[:2].mean(0)
+    base = a[:4].mean(0)
+    lejos = np.abs(a - base).max(1) > 20
+    return int(lejos.mean() < 0.55 and np.abs(a[-6:] - base).max() < 26)
 
 
 def medir(im, sesion):
@@ -86,13 +95,14 @@ def main():
                 im = Image.open(io.BytesIO(urllib.request.urlopen(u, timeout=60).read())).convert("RGBA")
                 bg = Image.new("RGBA", im.size, "white"); bg.alpha_composite(im); im = bg.convert("RGB")
                 r = medir(im, ses) or [round(1000 * im.width / im.height), 200, 800, 50, 950]
-                nuevos[k] = r
+                nuevos[k] = r + [fondo_liso(im)]
             except Exception as e:
                 print("no se pudo:", k, str(e)[:80], file=sys.stderr)
     if o.salida:
         json.dump(nuevos, open(o.salida, "w"))
     else:
-        ya = {k: v for k, v in {**ya, **nuevos}.items() if k in F}
+        fijo = json.load(open(os.path.join(RAIZ, "tools", "encuadre-fijo.json")))
+        ya = {k: v for k, v in {**ya, **nuevos, **fijo}.items() if k in F}
         json.dump(ya, open(ARCH, "w"), separators=(",", ":"), sort_keys=True)
     print("fotos medidas:", len(nuevos), "de", len(F))
 

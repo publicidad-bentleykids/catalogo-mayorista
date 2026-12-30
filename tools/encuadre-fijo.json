@@ -1,0 +1,11 @@
+{
+ "_leeme": "Correcciones a mano para fotos que el medidor no acierta (por ejemplo, hojas con varias fotos). Mismo formato de data/encuadre.json.",
+ "CHALECO.jpg": [
+  1000,
+  60,
+  440,
+  20,
+  990,
+  1
+ ]
+}

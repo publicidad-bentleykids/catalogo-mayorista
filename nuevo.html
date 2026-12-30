@@ -8,6 +8,7 @@
 <meta property="og:description" content="Escoge colores, tallas y cantidades y envía tu pedido por WhatsApp.">
 <meta property="og:image" content="img/portada-ninos-800.webp">
 <meta name="theme-color" content="#0b0b0c">
+<meta name="robots" content="noindex">
 <title>Catálogo mayorista Bentley</title>
 <link rel="preload" href="fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -58,16 +59,27 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rg
 .card{position:relative;container-type:inline-size;background:#0a0a0b;overflow:hidden;border-radius:14px;isolation:isolate;content-visibility:auto;contain-intrinsic-size:auto 620px;max-width:560px;width:100%;margin-inline:auto}
 @media(max-width:560px){.card{border-radius:0}}
 .ph{position:absolute;inset:0;container-type:size;z-index:0}
-.fl{position:absolute;inset:0;overflow:hidden;transition:opacity .35s ease}
-.fl .bl{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;object-position:0 50%;filter:blur(18px) brightness(.8)}
-.fl .im{
-  --W:min(calc(58cqw / var(--sw)),max(calc(100cqh * var(--as)),min(calc(90cqh * var(--as) / var(--sh)),calc(165cqh * var(--as)))));
-  --H:calc(var(--W) / var(--as));--A:calc(100cqh - var(--H));--T:calc(50cqh - var(--cy) * var(--H));--f:clamp(0px,calc(var(--A) * 50),7cqh);
-  position:absolute;display:block;max-width:none;width:var(--W);height:var(--H);
-  left:min(0px,calc(28.5cqw - var(--cx) * var(--W)));
-  top:max(var(--A),min(var(--T),0px)); /* si la foto no alcanza a llenar, se apoya abajo y se difumina arriba */
-  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 var(--f));mask-image:linear-gradient(180deg,transparent 0,#000 var(--f))}
-.fade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(10,10,11,0) 34%,rgba(10,10,11,.35) 44%,rgba(10,10,11,.82) 52%,rgba(10,10,11,.96) 59%,#0a0a0b 66%)}
+.fl{position:absolute;inset:0;overflow:hidden;transition:opacity .35s ease;
+  /* W: ancho de la foto. El niño o la prenda ocupa máximo 46% del ancho de la tarjeta, con aire a los lados */
+  --W:max(min(calc(46cqw / var(--sw)),max(calc(100cqh * var(--as)),min(calc(88cqh * var(--as) / var(--sh)),calc(165cqh * var(--as))))),min(calc(63cqh * var(--as)),calc(50cqw / var(--sw))));
+  --H:calc(var(--W) / var(--as));--A:calc(100cqh - var(--H));--T:calc(50cqh - var(--cy) * var(--H));
+  --Y:max(min(var(--A),0px),min(max(var(--T),calc(var(--A) * .55)),max(calc(var(--A) * .55),0px)));
+  --X:min(0px,calc(26.5cqw - var(--cx) * var(--W)));--f:clamp(0px,calc(var(--A) * 50),3.5cqh);--B:max(0px,calc(var(--A) - var(--Y)))}
+.fl img{position:absolute;display:block;max-width:none}
+.fl .im{width:var(--W);height:var(--H);left:var(--X);top:var(--Y);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 var(--f),#000 calc(100% - var(--f)),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 var(--f),#000 calc(100% - var(--f)),transparent 100%)}
+/* si la foto no llena la tarjeta, su propio fondo se prolonga hacia arriba y hacia abajo */
+.fl .bt,.fl .bb{left:var(--X);width:calc(var(--W) * var(--zx,1));object-fit:fill;filter:blur(7px);transform:scaleX(1.05)}
+.fl .bt{top:-1cqh;height:calc((var(--Y) + var(--f) + 2cqh) / .022)}
+.fl .bb{bottom:-1cqh;height:calc((var(--B) + var(--f) + 2cqh) / .012);clip-path:inset(calc(100% - var(--B) - var(--f) - 1cqh) 0 0 0)}
+.fl .bt{clip-path:inset(0 0 calc(100% - var(--Y) - var(--f) - 1cqh) 0)}
+/* fondo con paisaje y la cabeza pegada al borde: la foto se apoya arriba */
+.fl.tope{--Y:max(min(var(--A),0px),min(var(--T),0px));--W:max(min(calc(46cqw / var(--sw)),calc(100cqh * var(--as))),min(calc(70cqh * var(--as)),calc(48.5cqw / var(--sw))))}
+.fl.tope .im{-webkit-mask-image:none;mask-image:none}
+/* foto de medio cuerpo: abajo se difumina a negro */
+.fl.corte::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0a0a0b var(--B),rgba(10,10,11,.55) calc(var(--B) + 5cqh),transparent calc(var(--B) + 13cqh))}
+.fl.corte .im{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 var(--f));mask-image:linear-gradient(180deg,transparent 0,#000 var(--f))}
+.fade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(10,10,11,0) 40%,rgba(10,10,11,.28) 47%,rgba(10,10,11,.8) 53%,rgba(10,10,11,.96) 59%,#0a0a0b 65%)}
 .in{position:relative;z-index:2;margin-left:52.5cqw;width:45cqw;min-height:150cqw;padding:5cqw 0 4.4cqw;display:flex;flex-direction:column}
 .kd{font-size:4.1cqw;font-weight:500;letter-spacing:.16em;line-height:1.25;text-transform:uppercase}
 .in h3{text-transform:uppercase;letter-spacing:.01em;line-height:.96;overflow-wrap:anywhere}
@@ -282,12 +294,12 @@ function muestra(p){
 // La foto es la de Shopify, sin editar: solo se acomoda para que el niño quede a la izquierda
 function capaFoto(p){
   const e=enc[archivo(p.img)]||[700,220,780,60,960];
-  const v=`--as:${e[0]/1000};--sw:${Math.max(.12,(e[2]-e[1])/1000)};--sh:${Math.max(.2,(e[4]-e[3])/1000)};--cx:${(e[1]+e[2])/2000};--cy:${(e[3]+e[4])/2000}`;
-  return `<div class="fl" data-f="${esc(p.id)}" style="${v}"><img class="bl" src="${esc(cdn(p.img,64))}" alt="" loading="lazy" decoding="async"><img class="im" src="${esc(cdn(p.img,900))}" srcset="${[500,700,900,1200].map(w=>esc(cdn(p.img,w))+' '+w+'w').join(', ')}" sizes="(min-width:720px) 480px, 118vw" alt="${esc(p.nombre+' '+limpio(p.color))}" loading="lazy" decoding="async"></div>`;
+  const v=`--as:${e[0]/1000};--sw:${Math.max(.12,(e[2]-e[1])/1000)};--sh:${Math.max(.2,(e[4]-e[3])/1000)};--cx:${(e[1]+e[2])/2000};--cy:${(e[3]+e[4])/2000}${e[3]<30?';--zx:14':''}`;
+  return `<div class="fl${e[3]<30&&e[5]===0?' corte tope':e[4]>=985?' corte':''}" data-f="${esc(p.id)}" style="${v}">${['bt','bb'].map(k=>`<img class="${k}" src="${esc(cdn(p.img,100))}" alt="" loading="lazy" decoding="async">`).join('')}<img class="im" src="${esc(cdn(p.img,900))}" srcset="${[500,700,900,1200].map(w=>esc(cdn(p.img,w))+' '+w+'w').join(', ')}" sizes="(min-width:720px) 480px, 118vw" alt="${esc(p.nombre+' '+limpio(p.color))}" loading="lazy" decoding="async"></div>`;
 }
 function titulo(n){
-  let t=n.replace(/\bbentley\s?kids\b/ig,'').replace(/\s+/g,' ').trim();t=t.replace(/\s+(para\s+)?niñ[oa]s?$/i,'').trim()||n;
-  const i=t.indexOf(' ');const a=i>0?t.slice(0,i):'',b=i>0?t.slice(i+1):t;
+  let t=n.replace(/\bbentley\s?kids\b/ig,'').replace(/\s+/g,' ').trim();t=t.replace(/\s+((para|de)\s+)?niñ[oa]s?$/i,'').replace(/^(\S+?)[.,]?\s+niñ[oa]s?\s+/i,'$1 ').replace(/[.,]$/,'').trim()||n;
+  const i=/^crop top /i.test(t)?8:t.indexOf(' ');const a=i>0?t.slice(0,i):'',b=i>0?t.slice(i+1):t;
   const L=b.length,larga=Math.max(...b.split(' ').map(x=>x.length));
   const fs=L<=19?Math.min(9.4,44/(.405*L)):Math.min(7.2,44/(.405*Math.max(larga,Math.ceil(L/2)+3)));
   return `${a?`<span class="kd">${esc(a)}</span>`:''}<h3 style="font-size:${Math.max(4.6,fs).toFixed(2)}cqw">${esc(b)}</h3>`;
@@ -317,7 +329,7 @@ function card(x){const h=info(x);cache.set(x.k,h);return `<article class="card" 
 function ponerFoto(ph,p){
   const ya=ph.lastElementChild;if(ya&&ya.dataset.f===p.id)return;
   const d=document.createElement('div');d.innerHTML=capaFoto(p);const n=d.firstElementChild;const im=n.querySelector('.im');
-  im.loading='eager';n.querySelector('.bl').loading='eager';n.style.opacity=0;ph.append(n);
+  im.loading='eager';n.querySelectorAll('img').forEach(i=>i.loading='eager');n.style.opacity=0;ph.append(n);
   const listo=()=>{n.style.opacity=1;setTimeout(()=>{while(ph.firstElementChild!==n&&ph.contains(n))ph.firstElementChild.remove()},380)};
   if(im.complete&&im.naturalWidth)requestAnimationFrame(listo);else{im.onload=listo;im.onerror=listo}
 }

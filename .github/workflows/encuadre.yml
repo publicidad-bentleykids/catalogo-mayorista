@@ -1,0 +1,43 @@
+name: Encuadrar fotos nuevas
+
+# Mide dónde está el niño o la prenda en cada foto nueva de Shopify (no edita la foto).
+# Mientras una foto no esté medida, el catálogo la muestra igual, centrada.
+on:
+  schedule:
+    - cron: "3-58/5 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: encuadre
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  encuadrar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - id: faltan
+        run: echo "n=$(python3 tools/encuadre.py --pendientes)" >> "$GITHUB_OUTPUT"
+      - if: steps.faltan.outputs.n != '0'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: steps.faltan.outputs.n != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pip install rembg onnxruntime pillow numpy scipy
+          python tools/encuadre.py --max 200
+          git config user.name "catalogo-bot"
+          git config user.email "catalogo-bot@users.noreply.github.com"
+          git add data/encuadre.json
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -m "Encuadre de fotos nuevas"
+          git pull --rebase
+          git push
+          gh workflow run pages.yml
