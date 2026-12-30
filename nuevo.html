@@ -56,67 +56,53 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rg
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:22px;align-items:start}
 @media(max-width:560px){#secs{padding-inline:0}.sec>h2{padding-inline:16px}.grid{gap:14px}}
 /* tarjeta: foto de Shopify a la izquierda, difuminado a negro y compra a la derecha */
-.card{position:relative;container-type:inline-size;background:#0a0a0b;overflow:hidden;border-radius:14px;isolation:isolate;content-visibility:auto;contain-intrinsic-size:auto 620px;max-width:560px;width:100%;margin-inline:auto}
+.card{position:relative;container-type:inline-size;background:#0a0a0b;overflow:hidden;border-radius:14px;isolation:isolate;content-visibility:auto;contain-intrinsic-size:auto 600px;max-width:560px;width:100%;margin-inline:auto}
 @media(max-width:560px){.card{border-radius:0}}
-.ph{position:absolute;inset:0;container-type:size;z-index:0}
-.fl{position:absolute;inset:0;overflow:hidden;transition:opacity .35s ease;
-  /* W: ancho de la foto. El niño o la prenda ocupa máximo 46% del ancho de la tarjeta, con aire a los lados */
-  --W:max(min(calc(46cqw / var(--sw)),max(calc(100cqh * var(--as)),min(calc(88cqh * var(--as) / var(--sh)),calc(165cqh * var(--as))))),min(calc(63cqh * var(--as)),calc(50cqw / var(--sw))));
-  --H:calc(var(--W) / var(--as));--A:calc(100cqh - var(--H));--T:calc(50cqh - var(--cy) * var(--H));
-  --Y:max(min(var(--A),0px),min(max(var(--T),calc(var(--A) * .55)),max(calc(var(--A) * .55),0px)));
-  --X:min(0px,calc(26.5cqw - var(--cx) * var(--W)));--f:clamp(0px,calc(var(--A) * 50),3.5cqh);--B:max(0px,calc(var(--A) - var(--Y)))}
-.fl img{position:absolute;display:block;max-width:none}
-.fl .im{width:var(--W);height:var(--H);left:var(--X);top:var(--Y);
-  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 var(--f),#000 calc(100% - var(--f)),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 var(--f),#000 calc(100% - var(--f)),transparent 100%)}
-/* si la foto no llena la tarjeta, su propio fondo se prolonga hacia arriba y hacia abajo */
-.fl .bt,.fl .bb{left:var(--X);width:calc(var(--W) * var(--zx,1));object-fit:fill;filter:blur(7px);transform:scaleX(1.05)}
-.fl .bt{top:-1cqh;height:calc((var(--Y) + var(--f) + 2cqh) / .022)}
-.fl .bb{bottom:-1cqh;height:calc((var(--B) + var(--f) + 2cqh) / .012);clip-path:inset(calc(100% - var(--B) - var(--f) - 1cqh) 0 0 0)}
-.fl .bt{clip-path:inset(0 0 calc(100% - var(--Y) - var(--f) - 1cqh) 0)}
-/* fondo con paisaje y la cabeza pegada al borde: la foto se apoya arriba */
-.fl.tope{--Y:max(min(var(--A),0px),min(var(--T),0px));--W:max(min(calc(46cqw / var(--sw)),calc(100cqh * var(--as))),min(calc(70cqh * var(--as)),calc(48.5cqw / var(--sw))))}
-.fl.tope .im{-webkit-mask-image:none;mask-image:none}
-/* foto de medio cuerpo: abajo se difumina a negro */
-.fl.corte::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0a0a0b var(--B),rgba(10,10,11,.55) calc(var(--B) + 5cqh),transparent calc(var(--B) + 13cqh))}
-.fl.corte .im{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 var(--f));mask-image:linear-gradient(180deg,transparent 0,#000 var(--f))}
+.ph{position:absolute;inset:0 0 auto;height:153.2cqw;z-index:0}
+.fl{position:absolute;inset:0;overflow:hidden;transition:opacity .35s ease}
+.fl img{position:absolute;display:block;max-width:none;object-fit:fill}
+.tr{position:absolute;left:0;right:0;overflow:hidden}.tr img{filter:blur(7px)}
+.ng{position:absolute;left:0;right:0;height:200cqw;background:linear-gradient(180deg,rgba(10,10,11,0),rgba(10,10,11,.5) 11cqw,#0a0a0b 21cqw)}
+.nd{position:absolute;top:0;bottom:0;width:100cqw;background:linear-gradient(90deg,rgba(10,10,11,0),#0a0a0b 13cqw)}
 .fade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(10,10,11,0) 40%,rgba(10,10,11,.28) 47%,rgba(10,10,11,.8) 53%,rgba(10,10,11,.96) 59%,#0a0a0b 65%)}
-.in{position:relative;z-index:2;margin-left:52.5cqw;width:45cqw;min-height:150cqw;padding:5cqw 0 4.4cqw;display:flex;flex-direction:column}
+.in{position:relative;z-index:2;margin-left:52.5cqw;width:45cqw;min-height:153.2cqw;padding:4.6cqw 0 4.4cqw;display:flex;flex-direction:column}
+.tt0{height:14.6cqw;display:flex;flex-direction:column;justify-content:flex-end;flex:none}
 .kd{font-size:4.1cqw;font-weight:500;letter-spacing:.16em;line-height:1.25;text-transform:uppercase}
-.in h3{text-transform:uppercase;letter-spacing:.01em;line-height:.96;overflow-wrap:anywhere}
-.rg{height:.55cqw;width:14cqw;background:var(--oro);margin:2.6cqw 0 2cqw;flex:none}
+.in h3{display:flex;align-items:flex-end;min-height:7.8cqw;text-transform:uppercase;letter-spacing:.01em;line-height:.96;overflow-wrap:anywhere}
+.rg{height:.55cqw;width:14cqw;background:var(--oro);margin:2cqw 0 2cqw;flex:none}
 .pr{font-size:8.2cqw;font-weight:700;line-height:1;color:var(--oro);letter-spacing:-.01em;white-space:nowrap}
 .pr small{font-size:3.7cqw;font-weight:500;color:var(--ink);letter-spacing:0;margin-left:1.6cqw}
-.lb{font-size:2.75cqw;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin:3.6cqw 0 1.8cqw;line-height:1.25;white-space:nowrap}
-.lb i{display:block;font-style:normal;color:var(--oro);letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis}
-.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.8cqw 1cqw}
+.lb{font-size:2.75cqw;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin:3.2cqw 0 1.6cqw;line-height:1.25;white-space:nowrap}
+.lb{overflow:hidden;text-overflow:ellipsis;flex:none}.lb i{font-style:normal;color:var(--oro);letter-spacing:.03em}
+.cols{min-height:16.8cqw;align-content:start;padding-top:.6cqw;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.8cqw 1cqw}
 .col{position:relative;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:1cqw}
 .sw{display:grid;place-items:center;width:9.4cqw;aspect-ratio:1;border-radius:50%;border:.35cqw solid rgba(255,255,255,.75);transition:box-shadow .2s,border-color .2s;font-size:3.2cqw;font-weight:700}
 .col[aria-pressed=true] .sw{border-color:#0a0a0b;box-shadow:0 0 0 .6cqw var(--oro)}
-.col em{font-style:normal;font-size:2.3cqw;font-weight:600;letter-spacing:.02em;line-height:1.15;text-transform:uppercase;text-align:center;max-width:100%;color:#dcdad7}
+.col em{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-style:normal;font-size:2.3cqw;font-weight:600;letter-spacing:.02em;line-height:1.15;text-transform:uppercase;text-align:center;width:max-content;max-width:115%;color:#dcdad7}
 .col[aria-pressed=true] em{color:var(--oro)}
 .cq{position:absolute;top:-1cqw;right:0;min-width:4.4cqw;height:4.4cqw;border-radius:9cqw;background:var(--oro);color:var(--tinta);font-size:2.8cqw;line-height:4.4cqw;padding:0 .8cqw;text-align:center}
-.cols.mini{grid-template-columns:repeat(6,minmax(0,1fr));gap:1.4cqw}.mini .sw{width:6.6cqw}.mini .cq{right:-1cqw;top:-1.4cqw}
+.cols.mini{grid-template-columns:repeat(6,minmax(0,1fr));gap:1.2cqw}.mini .sw{width:6.4cqw}.mini .cq{right:-1cqw;top:-1.4cqw}
 .mas .sw{background:#1b1b1e;font-size:2.6cqw}
-.tls{display:flex;flex-direction:column;gap:1.25cqw}
-.tl{display:grid;grid-template-columns:7.6cqw minmax(0,1fr) auto;align-items:center;min-height:9.4cqw;padding:.6cqw .8cqw .6cqw 0;border:.25cqw solid rgba(255,255,255,.3);border-radius:2.4cqw;background:rgba(20,20,22,.72)}
+.tls{display:flex;flex-direction:column;gap:1.1cqw}
+.tl{display:grid;grid-template-columns:7.6cqw minmax(0,1fr) auto;align-items:center;min-height:8.8cqw;padding:.4cqw .7cqw .4cqw 0;border:.25cqw solid rgba(255,255,255,.3);border-radius:2.4cqw;background:rgba(20,20,22,.72)}
 .tl.on{border-color:var(--oro);background:rgba(241,209,163,.1)}
 .nt{font-family:var(--t);font-weight:400;font-size:6.2cqw;line-height:1;text-align:center;border-right:.25cqw solid rgba(255,255,255,.3)}
 .tl.tt{grid-template-columns:minmax(0,1fr) auto}.tt .ds{padding-left:2cqw}.tn{display:block;font-size:3cqw}
 .ds{padding:0 .4cqw 0 1.5cqw;font-size:2.55cqw;line-height:1.25;color:#e4e2df}
 .ds span{display:block}.ds b{font-weight:700;white-space:nowrap}.ds .low{color:#ffb39e}.ds .mio{color:var(--oro);font-weight:600}
-.st{display:grid;grid-template-columns:6.4cqw 5.2cqw 6.4cqw;align-items:center;height:7.9cqw;border:.25cqw solid rgba(255,255,255,.35);border-radius:1.9cqw;background:rgba(0,0,0,.35)}
+.st{display:grid;grid-template-columns:6.4cqw 5.2cqw 6.4cqw;align-items:center;height:7.4cqw;border:.25cqw solid rgba(255,255,255,.35);border-radius:1.9cqw;background:rgba(0,0,0,.35)}
 .st button{position:relative;border:0;background:none;padding:0;height:100%;color:var(--oro);font-size:5.4cqw;font-weight:500;line-height:1}
 .st button::after{content:"";position:absolute;inset:-1.1cqw -.4cqw}
 .st button:first-child::after{left:-1.4cqw}.st button:last-child::after{right:-1.6cqw}
 .st button:disabled{color:rgba(255,255,255,.32);cursor:default}
 .st span{text-align:center;font-size:3.9cqw;font-weight:600;font-variant-numeric:tabular-nums}
-.tl.off{opacity:.6}
+.tl.off{opacity:.6}.tl.no{opacity:.38;border-style:dashed}
 .add{margin-top:auto;border:0;border-radius:99px;background:var(--oro);color:var(--tinta);min-height:11.6cqw;padding:1cqw 2cqw;display:flex;align-items:center;justify-content:center;gap:2cqw;font-weight:700;font-size:2.65cqw;letter-spacing:0;white-space:nowrap;text-transform:uppercase;line-height:1.1;transition:filter .15s,transform .15s}
 .ci{position:relative;flex:none;display:block;height:6.4cqw}.ci svg{width:6.4cqw;height:6.4cqw}.ci b{position:absolute;top:-2.2cqw;right:-2cqw;min-width:4.3cqw;height:4.3cqw;padding:0 .8cqw;border-radius:9cqw;background:var(--tinta);color:var(--oro);font-style:normal;font-size:2.7cqw;line-height:4.3cqw;text-align:center}
 .add:active:not(:disabled){transform:scale(.97)}
 .add[aria-busy=true]{opacity:.6}
 .tls{margin-bottom:3.6cqw}
-.rf{margin:1.6cqw 0 0;font-size:2.4cqw;color:var(--mut);text-align:center;line-height:1.2}
+.rf{position:absolute;left:-49.5cqw;bottom:4.4cqw;width:44cqw;margin:0;font-size:2.4cqw;color:var(--mut);text-align:center;line-height:1.2}
 .note{color:var(--mut);padding-inline:16px}
 footer{padding-block:28px;color:var(--mut);font-size:13px}
 /* menú */
@@ -291,18 +277,34 @@ function muestra(p){
   const e=enc[archivo(p.img)]||[700,200,800,50,950];const x=(e[1]+e[2])/20,y=(e[3]*.6+e[4]*.4)/10;
   return `background:#333 url('${esc(cdn(p.img,400)).replace(/'/g,'%27')}') ${x.toFixed(0)}% ${y.toFixed(0)}%/520%`;
 }
-// La foto es la de Shopify, sin editar: solo se acomoda para que el niño quede a la izquierda
+// Acomodo parejo para todas las tarjetas (medidas en centésimas del ancho de la tarjeta):
+// la cabeza siempre en la misma línea, el mismo alto y el mismo ancho máximo para la prenda.
+const ALTO=153.2,CABEZA=30;
+const EJE=27;
+function acomodo(e){
+  const a=e[0]/1000,sw=Math.max(.12,(e[2]-e[1])/1000),sh=Math.max(.2,(e[4]-e[3])/1000),cx=(e[1]+e[2])/2000,r=sw*a/sh,corte=e[4]>=985;
+  const alto=corte?Math.min((r>.5?54:50)/r,134-CABEZA):Math.min(48/r,146-CABEZA);
+  const H=alto/sh,W=H*a,Y=CABEZA-e[3]/1000*H;
+  return{W,H,Y,X:Math.min(0,EJE-cx*W),corte};
+}
+// La foto es la de Shopify, sin editar. Si no alcanza a llenar la tarjeta, solo se prolonga el fondo.
 function capaFoto(p){
-  const e=enc[archivo(p.img)]||[700,220,780,60,960];
-  const v=`--as:${e[0]/1000};--sw:${Math.max(.12,(e[2]-e[1])/1000)};--sh:${Math.max(.2,(e[4]-e[3])/1000)};--cx:${(e[1]+e[2])/2000};--cy:${(e[3]+e[4])/2000}${e[3]<30?';--zx:14':''}`;
-  return `<div class="fl${e[3]<30&&e[5]===0?' corte tope':e[4]>=985?' corte':''}" data-f="${esc(p.id)}" style="${v}">${['bt','bb'].map(k=>`<img class="${k}" src="${esc(cdn(p.img,100))}" alt="" loading="lazy" decoding="async">`).join('')}<img class="im" src="${esc(cdn(p.img,900))}" srcset="${[500,700,900,1200].map(w=>esc(cdn(p.img,w))+' '+w+'w').join(', ')}" sizes="(min-width:720px) 480px, 118vw" alt="${esc(p.nombre+' '+limpio(p.color))}" loading="lazy" decoding="async"></div>`;
+  const k=archivo(p.img),e=enc[k]||[700,220,780,60,960,1,0],{W,H,Y,X,corte}=acomodo(e),q=n=>n.toFixed(2)+'cqw',fin=Y+H;
+  const lz='alt="" loading="lazy" decoding="async"';
+  let fondo='';
+  if(Y>0)fondo+=e[6]?`<img class="ar" src="img/arriba/${encodeURIComponent(k)}.webp" ${lz} style="left:${q(X)};width:${q(W)};height:${q(W*e[6]/1000)};top:${q(Y-W*e[6]/1000+W*4/512)}">`
+    :`<div class="tr" style="top:0;height:${q(Y+6)}"><img src="${esc(cdn(p.img,100))}" ${lz} style="left:${q(X-2)};width:${q((W+4)*(e[3]<30?14:1))};top:-2cqw;height:${q((Y+8)/.022)}"></div>`;
+  if(!corte&&fin<ALTO)fondo+=`<div class="tr" style="bottom:0;height:${q(ALTO-fin+6)}"><img src="${esc(cdn(p.img,100))}" ${lz} style="left:${q(X-2)};width:${q(W+4)};bottom:-2cqw;height:${q((ALTO-fin+8)/.012)}"></div>`;
+  const f1=Y>0&&!e[6]?5:0,f2=!corte&&fin<ALTO?5:0;
+  const m=`linear-gradient(180deg,transparent 0,#000 ${q(f1)},#000 calc(100% - ${q(f2)}),transparent 100%)`;
+  return `<div class="fl" data-f="${esc(p.id)}">${fondo}<img class="im" src="${esc(cdn(p.img,900))}" srcset="${[500,700,900,1200].map(w=>esc(cdn(p.img,w))+' '+w+'w').join(', ')}" sizes="(min-width:720px) 480px, 118vw" alt="${esc(p.nombre+' '+limpio(p.color))}" loading="lazy" decoding="async" style="left:${q(X)};top:${q(Y)};width:${q(W)};height:${q(H)}${f1||f2?`;-webkit-mask-image:${m};mask-image:${m}`:''}">${corte?`<i class="ng" style="top:${q(Math.min(fin,ALTO)-22)}"></i>`:''}${X+W<64?`<i class="nd" style="left:${q(X+W-14)}"></i>`:''}</div>`;
 }
 function titulo(n){
   let t=n.replace(/\bbentley\s?kids\b/ig,'').replace(/\s+/g,' ').trim();t=t.replace(/\s+((para|de)\s+)?niñ[oa]s?$/i,'').replace(/^(\S+?)[.,]?\s+niñ[oa]s?\s+/i,'$1 ').replace(/[.,]$/,'').trim()||n;
   const i=/^crop top /i.test(t)?8:t.indexOf(' ');const a=i>0?t.slice(0,i):'',b=i>0?t.slice(i+1):t;
   const L=b.length,larga=Math.max(...b.split(' ').map(x=>x.length));
-  const fs=L<=19?Math.min(9.4,44/(.405*L)):Math.min(7.2,44/(.405*Math.max(larga,Math.ceil(L/2)+3)));
-  return `${a?`<span class="kd">${esc(a)}</span>`:''}<h3 style="font-size:${Math.max(4.6,fs).toFixed(2)}cqw">${esc(b)}</h3>`;
+  const fs=L<=19?Math.min(8,44/(.405*L)):Math.min(5.4,44/(.405*Math.max(larga,Math.ceil(L/2)+3)));
+  return `${a?`<span class="kd">${esc(a)}</span>`:''}<h3 style="font-size:${Math.max(4.3,fs).toFixed(2)}cqw">${esc(b)}</h3>`;
 }
 const visibles=x=>x.cols.filter(p=>genOk(p)&&tallasDe(p).length>0);
 function actual(x){const v=visibles(x);return v.find(p=>p.id===colorSel[x.k])||v[0]||null}
@@ -311,16 +313,17 @@ const abiertos=new Set();
 const CARRO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4h2.6l2.3 10.6a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.1L20.6 8H6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.6" cy="19.3" r="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="16.8" cy="19.3" r="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 function info(x){
   const p=actual(x),v=visibles(x),ts=tallasDe(p),n=v.reduce((a,c)=>a+elegidas(c),0);
-  const muchos=v.length>8,tope=11,todos=abiertos.has(x.k)||v.length<=tope+1;
+  const muchos=v.length>4,tope=11,todos=abiertos.has(x.k)||v.length<=tope+1;
   const lista=!muchos||todos?v:(()=>{const l=v.slice(0,tope);if(!l.includes(p))l[tope-1]=p;return l})();
-  const colores=`<div class="lb">${v.length>1?'Colores disponibles':'Color disponible'}${muchos?`<i>${esc(limpio(p.color))}</i>`:''}</div>
+  const colores=`<div class="lb">${muchos?`Color: <i>${esc(limpio(p.color))}</i>`:v.length>1?'Colores disponibles':'Color disponible'}</div>
   <div class="cols${muchos?' mini':''}" role="group" aria-label="Colores de ${esc(x.nombre)}">${lista.map(c=>{const q=elegidas(c);return `<button class="col" data-c="${esc(c.id)}" aria-pressed="${c.id===p.id}" aria-label="${esc(limpio(c.color)||'Único')}${q?`, ${q} elegidas`:''}"><span class="sw" style="${muestra(c)}"></span>${q?`<b class="cq">${q}</b>`:''}${muchos?'':`<em style="font-size:${Math.max(1.9,Math.min(2.2,10.6/(.7*Math.max(...(limpio(c.color)||'Único').split(' ').map(w=>w.length))))).toFixed(2)}cqw">${esc(limpio(c.color)||'Único')}</em>`}</button>`}).join('')}${lista.length<v.length?`<button class="col mas" data-mas="${esc(x.k)}" aria-label="Ver los ${v.length} colores"><span class="sw">+${v.length-lista.length}</span></button>`:''}</div>`;
-  const filas=ts.map(t=>{const left=libre(p,t),q=Math.min((pick[p.id]||{})[t]||0,Math.max(0,left)),lib=disp?.[p.sku]?.[t]?.libera,mio=cart[p.id+'|'+t]||0;
+  const todas=ts.every(t=>TLAB[t])?ts:['4','6','8','10','12','14','16'];
+  const filas=todas.map(t=>{if(!ts.includes(t))return `<div class="tl no"><b class="nt">${t}</b><div class="ds"><span>No disponible</span></div></div>`;const left=libre(p,t),q=Math.min((pick[p.id]||{})[t]||0,Math.max(0,left)),lib=disp?.[p.sku]?.[t]?.libera,mio=cart[p.id+'|'+t]||0;
     const nom=TLAB[t]?'Talla '+TLAB[t].toLowerCase():'Talla '+t;
     const st=left>0?`<span class="${left<=2?'low':''}">Disponible: <b>${left}</b></span>`:mio?'<span>Ya no quedan más</span>':`<span>Apartada</span>${lib?`<span class="rel" data-lib="${esc(lib)}"></span>`:''}`;
     return `<div class="tl${TLAB[t]?' tt':''}${q?' on':''}${left<=0?' off':''}">${TLAB[t]?'':`<b class="nt">${t}</b>`}<div class="ds">${TLAB[t]?`<b class="tn">${esc(TLAB[t])}</b>`:''}${st}${mio?`<span class="mio">En tu carrito: ${mio}</span>`:''}</div>
     <div class="st"><button data-a="-" data-p="${esc(p.id)}" data-t="${t}" aria-label="Quitar una, ${esc(nom)}" ${q<=0?'disabled':''}>−</button><span aria-live="polite">${q}</span><button data-a="+" data-p="${esc(p.id)}" data-t="${t}" aria-label="Agregar una, ${esc(nom)}" ${q>=left?'disabled':''}>+</button></div></div>`}).join('');
-  return `${titulo(x.nombre)}<i class="rg"></i><div class="pr">${precioDe(p)?fmt(precioDe(p)):'Consultar'}<small>c/u</small></div>
+  return `<div class="tt0">${titulo(x.nombre)}</div><i class="rg"></i><div class="pr">${precioDe(p)?fmt(precioDe(p)):'Consultar'}<small>c/u</small></div>
   ${colores}<div class="lb">Tallas y cantidad</div><div class="tls">${filas}</div>
   <button class="add" data-add="${esc(x.k)}" aria-label="Agregar ${n||''} al carrito" aria-busy="${busy&&n>0}"><i class="ci">${CARRO}${n?`<b>${n}</b>`:''}</i><span>Agregar al carrito</span></button>${p.fref?'<p class="rf">Foto referencial del modelo</p>':''}`;
 }

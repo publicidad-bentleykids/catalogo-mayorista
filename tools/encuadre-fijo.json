@@ -1,11 +1,45 @@
 {
- "_leeme": "Correcciones a mano para fotos que el medidor no acierta (por ejemplo, hojas con varias fotos). Mismo formato de data/encuadre.json.",
+ "_leeme": "Correcciones a mano para fotos que el medidor no acierta: [proporción ancho/alto x1000, x0, x1, y0, y1] en milésimas. y1=1000 significa que la foto corta a la persona por abajo.",
  "CHALECO.jpg": [
   1000,
   60,
   440,
   20,
-  990,
-  1
+  990
+ ],
+ "WhatsApp_Image_2026-04-13_at_10.09.34_PM.jpg": [
+  563,
+  265,
+  746,
+  197,
+  1000
+ ],
+ "camiseta-fresita-rosa-frente-bentley-kids.webp": [
+  750,
+  88,
+  962,
+  14,
+  1000
+ ],
+ "tiramisu_azulbebe.webp": [
+  800,
+  256,
+  823,
+  57,
+  1000
+ ],
+ "FEMENINA_CHAQUETA_INFANTIL_4.png": [
+  1000,
+  321,
+  721,
+  23,
+  1000
+ ],
+ "camiseta_blanca_infantil.jpg": [
+  1000,
+  60,
+  440,
+  60,
+  929
  ]
 }
