@@ -323,8 +323,8 @@ function info(x){
   const todas=ts.every(t=>TLAB[t])?ts:['4','6','8','10','12','14','16'];
   const filas=todas.map(t=>{if(!ts.includes(t))return `<div class="tl no"><b class="nt">${t}</b><div class="ds"><span>No disponible</span></div></div>`;const left=libre(p,t),q=Math.min((pick[p.id]||{})[t]||0,Math.max(0,left)),lib=disp?.[p.sku]?.[t]?.libera,mio=cart[p.id+'|'+t]||0;
     const nom=TLAB[t]?'Talla '+TLAB[t].toLowerCase():'Talla '+t;
-    const st=left>0?`<span class="${left<=2?'low':''}">Disponible: <b>${left}</b></span>`:mio?'<span>Ya no quedan más</span>':`<span>Apartada</span>${lib?`<span class="rel" data-lib="${esc(lib)}"></span>`:''}`;
-    return `<div class="tl${TLAB[t]?' tt':''}${q?' on':''}${left<=0?' off':''}">${TLAB[t]?'':`<b class="nt">${t}</b>`}<div class="ds">${TLAB[t]?`<b class="tn">${esc(TLAB[t])}</b>`:''}${st}${mio?`<span class="mio">En tu carrito: ${mio}</span>`:''}</div>
+    const st=left>0?`<span class="${left<=2?'low':''}">${mio?'Quedan:':'Disponible:'} <b>${left}</b></span>`:mio?'<span>No hay más</span>':`<span>Apartada</span>${lib?`<span class="rel" data-lib="${esc(lib)}"></span>`:''}`;
+    return `<div class="tl${TLAB[t]?' tt':''}${q?' on':''}${left<=0?' off':''}">${TLAB[t]?'':`<b class="nt">${t}</b>`}<div class="ds">${TLAB[t]?`<b class="tn">${esc(TLAB[t])}</b>`:''}${st}${mio?`<span class="mio">Llevas: ${mio}</span>`:''}</div>
     <div class="st"><button data-a="-" data-p="${esc(p.id)}" data-t="${t}" aria-label="Quitar una, ${esc(nom)}" ${q<=0?'disabled':''}>−</button><span aria-live="polite">${q}</span><button data-a="+" data-p="${esc(p.id)}" data-t="${t}" aria-label="Agregar una, ${esc(nom)}" ${q>=left?'disabled':''}>+</button></div></div>`}).join('');
   return `<div class="tt0">${titulo(x.nombre)}</div><i class="rg"></i><div class="pr">${precioDe(p)?fmt(precioDe(p)):'Consultar'}<small>c/u</small></div>
   ${colores}<div class="lb">Tallas y cantidad</div><div class="tls">${filas}</div>
@@ -347,9 +347,14 @@ function refrescar(x){
   const sel=f&&(f.a?`[data-a="${f.a}"][data-t="${f.t}"]`:f.c?`[data-c="${CSS.escape(f.c)}"]`:null);
   caja.innerHTML=h;if(sel)caja.querySelector(sel)?.focus({preventScroll:true});
 }
+// Mientras hay un dedo en la pantalla no se redibuja (si no, se podría perder el toque); se hace apenas lo levanta
+let tocando=false,porPintar=false;
+addEventListener('pointerdown',()=>{tocando=true},true);
+for(const ev of ['pointerup','pointercancel'])addEventListener(ev,()=>setTimeout(()=>{tocando=false;if(porPintar){porPintar=false;render()}},80),true);
 function pintar(cont,list){
   const ids=list.map(x=>x.k).join(',');
   if(cont.dataset.ids!==ids){cont.innerHTML=list.map(card).join('');cont.dataset.ids=ids;return}
+  if(tocando){porPintar=true;return}
   for(const x of list)refrescar(x);
 }
 function render(){
