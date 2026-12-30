@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Ubica a la persona o la prenda dentro de cada foto de Shopify para que el catálogo la acomode a la izquierda.
+
+La foto NO se edita ni se copia: solo se guarda en data/encuadre.json dónde está el sujeto.
+  { "archivo_de_la_foto": [proporción ancho/alto x1000, x0, x1, y0, y1] }   (posiciones en milésimas)
+Si una foto todavía no está aquí, la página la muestra igual, centrada por defecto.
+
+Uso: python tools/encuadre.py            procesa solo las fotos nuevas
+     python tools/encuadre.py --todo     vuelve a medir todas
+     python tools/encuadre.py --pendientes   cuántas faltan
+     python tools/encuadre.py --parte 0/4 --salida x.json   (para repartir el trabajo)
+"""
+import argparse, io, json, os, sys, urllib.request
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ARCH = os.path.join(RAIZ, "data", "encuadre.json")
+SB = "https://gnlnvbwqfjhxjqgkxjii.supabase.co/rest/v1/catalogo_productos"
+KEY = "sb_publishable_yvN7clQj1QH9Jyl5oQtXmA_K_O0ZLpT"  # llave pública, la misma de la página
+
+
+def clave(url):
+    return url.split("?")[0].rsplit("/", 1)[-1]
+
+
+def fotos():
+    out = {}
+    for d in range(0, 20000, 1000):
+        r = urllib.request.Request(f"{SB}?select=foto&activo=eq.true&order=id", headers={"apikey": KEY, "Range": f"{d}-{d+999}"})
+        filas = json.load(urllib.request.urlopen(r, timeout=60))
+        for f in filas:
+            if f["foto"]:
+                out[clave(f["foto"])] = f["foto"]
+        if len(filas) < 1000:
+            break
+    return out
+
+
+def medir(im, sesion):
+    import numpy as np
+    from rembg import remove
+    from scipy import ndimage as nd
+    m = np.array(remove(im, session=sesion, only_mask=True, post_process_mask=False)) > 110
+    H, W = m.shape
+    lab, n = nd.label(nd.binary_opening(m, iterations=1))
+    if not n:
+        return None
+    tam = nd.sum(m, lab, range(1, n + 1))
+    mayor = tam.max()
+    if mayor < 0.01 * H * W:
+        return None
+    grandes = [i + 1 for i in range(n) if tam[i] >= 0.35 * mayor]
+    if len(grandes) >= 3:   # hoja con varias poses: se encuadra solo la principal
+        usar = [int(np.argmax(tam)) + 1]
+    else:
+        usar = [i + 1 for i in range(n) if tam[i] >= 0.06 * mayor]
+    s = np.isin(lab, usar)
+    cx, cy = s.sum(0), s.sum(1)
+    xs, ys = np.where(cx > max(2, 0.012 * H))[0], np.where(cy > max(2, 0.012 * W))[0]
+    if not len(xs) or not len(ys):
+        return None
+    f = lambda v, t: int(round(1000 * v / t))
+    return [f(W, H), f(xs[0], W), f(xs[-1] + 1, W), f(ys[0], H), f(ys[-1] + 1, H)]
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument("--todo", action="store_true"); a.add_argument("--parte", default="0/1")
+    a.add_argument("--salida"); a.add_argument("--modelo", default="isnet-general-use"); a.add_argument("--max", type=int, default=0)
+    a.add_argument("--pendientes", action="store_true", help="solo dice cuántas fotos faltan (no necesita instalar nada)")
+    o = a.parse_args()
+    ya = json.load(open(ARCH)) if os.path.exists(ARCH) else {}
+    F = fotos()
+    falta = sorted(k for k in F if o.todo or k not in ya)
+    if o.pendientes:
+        return print(len(falta))
+    i, n = map(int, o.parte.split("/"))
+    falta = falta[i::n][: o.max or None]
+    nuevos = {}
+    if falta:
+        from PIL import Image
+        from rembg import new_session
+        ses = new_session(o.modelo)
+        for k in falta:
+            try:
+                u = F[k]; u += ("&" if "?" in u else "?") + "width=480"
+                im = Image.open(io.BytesIO(urllib.request.urlopen(u, timeout=60).read())).convert("RGBA")
+                bg = Image.new("RGBA", im.size, "white"); bg.alpha_composite(im); im = bg.convert("RGB")
+                r = medir(im, ses) or [round(1000 * im.width / im.height), 200, 800, 50, 950]
+                nuevos[k] = r
+            except Exception as e:
+                print("no se pudo:", k, str(e)[:80], file=sys.stderr)
+    if o.salida:
+        json.dump(nuevos, open(o.salida, "w"))
+    else:
+        ya = {k: v for k, v in {**ya, **nuevos}.items() if k in F}
+        json.dump(ya, open(ARCH, "w"), separators=(",", ":"), sort_keys=True)
+    print("fotos medidas:", len(nuevos), "de", len(F))
+
+
+if __name__ == "__main__":
+    main()
