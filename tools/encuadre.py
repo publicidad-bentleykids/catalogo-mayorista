@@ -79,7 +79,7 @@ def acomodo(e):
     a, x0, x1, y0, y1 = e[0] / 1000, e[1] / 1000, e[2] / 1000, e[3] / 1000, e[4] / 1000
     sw, sh = max(.12, x1 - x0), max(.2, y1 - y0)
     r, corte = sw * a / sh, y1 >= .985
-    alto = min((54 if r > .5 else 50) / r, 163 - CABEZA) if corte else min(48 / r, 154 - CABEZA)
+    alto = min((59 if r > .62 else 54 if r > .5 else 50) / r, 163 - CABEZA) if corte else min(48 / r, 154 - CABEZA)
     H = alto / sh
     return H * a, CABEZA - y0 * H
 

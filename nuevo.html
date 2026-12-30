@@ -62,6 +62,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 .fl{position:absolute;inset:0;overflow:hidden;transition:opacity .35s ease}
 .fl img{position:absolute;display:block;max-width:none;object-fit:fill}
 .tr{position:absolute;left:0;right:0;overflow:hidden}.tr img{filter:blur(7px)}
+.br img{filter:blur(11cqw);transform:scaleX(1.7)}  /* provisional mientras se alarga la foto: bruma pareja del tono de la foto, sin rayas */
 .nd{position:absolute;top:0;bottom:0;width:100cqw;background:linear-gradient(90deg,rgba(10,10,11,0),#0a0a0b 13cqw)}
 .fade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(10,10,11,0) 39%,rgba(10,10,11,.28) 46%,rgba(10,10,11,.8) 52%,rgba(10,10,11,.96) 58%,#0a0a0b 64%)}
 .in{position:relative;z-index:2;margin-left:51cqw;width:46.6cqw;min-height:162cqw;padding:4.6cqw 0 4.4cqw;display:flex;flex-direction:column}
@@ -285,7 +286,7 @@ const ALTO=162,CABEZA=30;
 const EJE=27;
 function acomodo(e){
   const a=e[0]/1000,sw=Math.max(.12,(e[2]-e[1])/1000),sh=Math.max(.2,(e[4]-e[3])/1000),cx=(e[1]+e[2])/2000,r=sw*a/sh,corte=e[4]>=985,tope=e[6]===-1,cab=tope?0:CABEZA;
-  const alto=corte?Math.min((r>.5?54:50)/r,163-cab):Math.min(48/r,154-cab);
+  const alto=corte?Math.min((r>.62?59:r>.5?54:50)/r,163-cab):Math.min(48/r,154-cab);
   const H=alto/sh,W=H*a,Y=tope?0:CABEZA-e[3]/1000*H;
   return{W,H,Y,X:Math.min(0,EJE-cx*W),corte};
 }
@@ -293,12 +294,14 @@ function acomodo(e){
 function capaFoto(p){
   const k=archivo(p.img),e=enc[k]||[700,220,780,60,960,1,0],{W,H,Y,X,corte}=acomodo(e),q=n=>n.toFixed(2)+'cqw',fin=Y+H;
   const lz='alt="" loading="lazy" decoding="async"';
-  let fondo='';const f0=corte?15:6;
+  let fondo='';const f0=20;
   if(Y>0)fondo+=e[6]>0?`<img class="ar" src="img/arriba/${encodeURIComponent(k)}.webp" ${lz} style="left:${q(X)};width:${q(W)};height:${q(W*e[6]/1000)};top:${q(Y-W*e[6]/1000+W*4/512)}">`
-    :`<div class="tr" style="top:0;height:${q(Y+6)}"><img src="${esc(cdn(p.img,100))}" ${lz} style="left:${q(X-2)};width:${q((W+4)*(e[3]<30?14:1))};top:-2cqw;height:${q((Y+8)/.022)}"></div>`;
-  if(fin<ALTO)fondo+=e[7]>0?`<img class="ar" src="img/abajo/${encodeURIComponent(k)}.webp" ${lz} style="left:${q(X)};width:${q(W)};height:${q(W*e[7]/1000)};top:${q(fin-W*4/512)}">`
-    :`<div class="tr" style="bottom:0;height:${q(ALTO-fin+f0)}"><img src="${esc(cdn(p.img,100))}" ${lz} style="left:${q(X-2)};width:${q(W+4)};bottom:-2cqw;height:${q((ALTO-fin+f0+2)/.012)}"></div>`;
-  const f1=Y>0&&!(e[6]>0)?5:0,f2=fin<ALTO&&!(e[7]>0)?(corte?14:5):0;
+    :`<div class="tr${enc[k]?'':' br'}" style="top:0;height:${q(Y+6)}"><img src="${esc(cdn(p.img,100))}" ${lz} style="left:${q(X-2)};width:${q((W+4)*(e[3]<30?14:1))};top:-2cqw;height:${q((Y+8)/.022)}"></div>`;
+  if(fin<ALTO){   // hacia abajo: bruma del tono de la foto y, encima, el pantalón o el piso que continuó la IA
+    fondo+=`<div class="tr br" style="bottom:0;height:${q(ALTO-fin+f0)}"><img src="${esc(cdn(p.img,100))}" ${lz} style="left:${q(X-2)};width:${q(W+4)};bottom:-2cqw;height:${q((ALTO-fin+f0+2)/.012)}"></div>`;
+    if(e[7]>0){const mk=`linear-gradient(180deg,#000 ${q(W*.13)},transparent ${q(Math.min(W*e[7]/1000,W*.5))})`;fondo+=`<img class="ar" src="img/abajo/${encodeURIComponent(k)}.webp" ${lz} style="left:${q(X)};width:${q(W)};height:${q(W*e[7]/1000)};top:${q(fin-W*4/512)};-webkit-mask-image:${mk};mask-image:${mk}">`}
+  }
+  const f1=Y>0&&!(e[6]>0)?5:0,f2=fin<ALTO&&!(e[7]>0)?18:0;
   const m=`linear-gradient(180deg,transparent 0,#000 ${q(f1)},#000 calc(100% - ${q(f2)}),transparent 100%)`;
   return `<div class="fl" data-f="${esc(p.id)}">${fondo}<img class="im" src="${esc(cdn(p.img,900))}" srcset="${[500,700,900,1200].map(w=>esc(cdn(p.img,w))+' '+w+'w').join(', ')}" sizes="(min-width:720px) 480px, 112vw" alt="${esc(p.nombre+' '+limpio(p.color))}" loading="lazy" decoding="async" style="left:${q(X)};top:${q(Y)};width:${q(W)};height:${q(H)};background:url('${esc(cdn(p.img,100)).replace(/'/g,'%27')}') 0/100% 100%${f1||f2?`;-webkit-mask-image:${m};mask-image:${m}`:''}">${X+W<64?`<i class="nd" style="left:${q(X+W-14)}"></i>`:''}</div>`;
 }
