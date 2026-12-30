@@ -2,7 +2,7 @@
 """Ubica a la persona o la prenda dentro de cada foto de Shopify para que el catálogo la acomode a la izquierda.
 
 La foto NO se edita ni se copia: solo se guarda en data/encuadre.json dónde está el sujeto.
-  { "archivo_de_la_foto": [proporción ancho/alto x1000, x0, x1, y0, y1, fondo liso arriba 1/0, alto del fondo añadido] }   (posiciones en milésimas)
+  { "archivo_de_la_foto": [proporción ancho/alto x1000, x0, x1, y0, y1, fondo liso arriba 1/0, alto del fondo añadido o -1 si va pegada arriba] }   (posiciones en milésimas)
 Si una foto todavía no está aquí, la página la muestra igual, centrada por defecto.
 
 Uso: python tools/encuadre.py            procesa solo las fotos nuevas
@@ -146,7 +146,7 @@ def main():
                 bg = Image.new("RGBA", im.size, "white"); bg.alpha_composite(im); im = bg.convert("RGB")
                 r = fijo.get(k) or medir(im, ses) or [round(1000 * im.width / im.height), 200, 800, 50, 950]
                 r = r + [fondo_liso(im)]
-                nuevos[k] = r + [arriba(k, im, r)]
+                nuevos[k] = r + [-1 if k in fijo["_arriba"] else arriba(k, im, r)]
             except Exception as e:
                 print("no se pudo:", k, str(e)[:80], file=sys.stderr)
     if o.salida:

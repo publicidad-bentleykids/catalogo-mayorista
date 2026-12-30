@@ -283,9 +283,9 @@ function muestra(p){
 const ALTO=153.2,CABEZA=30;
 const EJE=27;
 function acomodo(e){
-  const a=e[0]/1000,sw=Math.max(.12,(e[2]-e[1])/1000),sh=Math.max(.2,(e[4]-e[3])/1000),cx=(e[1]+e[2])/2000,r=sw*a/sh,corte=e[4]>=985;
-  const alto=corte?Math.min((r>.5?54:50)/r,134-CABEZA):Math.min(48/r,146-CABEZA);
-  const H=alto/sh,W=H*a,Y=CABEZA-e[3]/1000*H;
+  const a=e[0]/1000,sw=Math.max(.12,(e[2]-e[1])/1000),sh=Math.max(.2,(e[4]-e[3])/1000),cx=(e[1]+e[2])/2000,r=sw*a/sh,corte=e[4]>=985,tope=e[6]===-1,cab=tope?0:CABEZA;
+  const alto=corte?Math.min((r>.5?54:50)/r,134-cab):Math.min(48/r,146-cab);
+  const H=alto/sh,W=H*a,Y=tope?0:CABEZA-e[3]/1000*H;
   return{W,H,Y,X:Math.min(0,EJE-cx*W),corte};
 }
 // La foto es la de Shopify, sin editar. Si no alcanza a llenar la tarjeta, solo se prolonga el fondo.
@@ -293,19 +293,19 @@ function capaFoto(p){
   const k=archivo(p.img),e=enc[k]||[700,220,780,60,960,1,0],{W,H,Y,X,corte}=acomodo(e),q=n=>n.toFixed(2)+'cqw',fin=Y+H;
   const lz='alt="" loading="lazy" decoding="async"';
   let fondo='';
-  if(Y>0)fondo+=e[6]?`<img class="ar" src="img/arriba/${encodeURIComponent(k)}.webp" ${lz} style="left:${q(X)};width:${q(W)};height:${q(W*e[6]/1000)};top:${q(Y-W*e[6]/1000+W*4/512)}">`
+  if(Y>0)fondo+=e[6]>0?`<img class="ar" src="img/arriba/${encodeURIComponent(k)}.webp" ${lz} style="left:${q(X)};width:${q(W)};height:${q(W*e[6]/1000)};top:${q(Y-W*e[6]/1000+W*4/512)}">`
     :`<div class="tr" style="top:0;height:${q(Y+6)}"><img src="${esc(cdn(p.img,100))}" ${lz} style="left:${q(X-2)};width:${q((W+4)*(e[3]<30?14:1))};top:-2cqw;height:${q((Y+8)/.022)}"></div>`;
   if(!corte&&fin<ALTO)fondo+=`<div class="tr" style="bottom:0;height:${q(ALTO-fin+6)}"><img src="${esc(cdn(p.img,100))}" ${lz} style="left:${q(X-2)};width:${q(W+4)};bottom:-2cqw;height:${q((ALTO-fin+8)/.012)}"></div>`;
-  const f1=Y>0&&!e[6]?5:0,f2=!corte&&fin<ALTO?5:0;
+  const f1=Y>0&&!(e[6]>0)?5:0,f2=!corte&&fin<ALTO?5:0;
   const m=`linear-gradient(180deg,transparent 0,#000 ${q(f1)},#000 calc(100% - ${q(f2)}),transparent 100%)`;
-  return `<div class="fl" data-f="${esc(p.id)}">${fondo}<img class="im" src="${esc(cdn(p.img,900))}" srcset="${[500,700,900,1200].map(w=>esc(cdn(p.img,w))+' '+w+'w').join(', ')}" sizes="(min-width:720px) 480px, 112vw" alt="${esc(p.nombre+' '+limpio(p.color))}" loading="lazy" decoding="async" style="left:${q(X)};top:${q(Y)};width:${q(W)};height:${q(H)}${f1||f2?`;-webkit-mask-image:${m};mask-image:${m}`:''}">${corte?`<i class="ng" style="top:${q(Math.min(fin,ALTO)-22)}"></i>`:''}${X+W<64?`<i class="nd" style="left:${q(X+W-14)}"></i>`:''}</div>`;
+  return `<div class="fl" data-f="${esc(p.id)}">${fondo}<img class="im" src="${esc(cdn(p.img,900))}" srcset="${[500,700,900,1200].map(w=>esc(cdn(p.img,w))+' '+w+'w').join(', ')}" sizes="(min-width:720px) 480px, 112vw" alt="${esc(p.nombre+' '+limpio(p.color))}" loading="lazy" decoding="async" style="left:${q(X)};top:${q(Y)};width:${q(W)};height:${q(H)};background:url('${esc(cdn(p.img,100)).replace(/'/g,'%27')}') 0/100% 100%${f1||f2?`;-webkit-mask-image:${m};mask-image:${m}`:''}">${corte?`<i class="ng" style="top:${q(Math.min(fin,ALTO)-22)}"></i>`:''}${X+W<64?`<i class="nd" style="left:${q(X+W-14)}"></i>`:''}</div>`;
 }
 function titulo(n){
   let t=n.replace(/\bbentley\s?kids\b/ig,'').replace(/\s+/g,' ').trim();t=t.replace(/\s+((para|de)\s+)?niñ[oa]s?$/i,'').replace(/^(\S+?)[.,]?\s+niñ[oa]s?\s+/i,'$1 ').replace(/[.,]$/,'').trim()||n;
   const i=/^crop top /i.test(t)?8:t.indexOf(' ');const a=i>0?t.slice(0,i):'',b=i>0?t.slice(i+1):t;
   const L=b.length,larga=Math.max(...b.split(' ').map(x=>x.length));
-  const fs=L<=19?Math.min(8,44/(.405*L)):Math.min(5.4,44/(.405*Math.max(larga,Math.ceil(L/2)+3)));
-  return `${a?`<span class="kd">${esc(a)}</span>`:''}<h3 style="font-size:${Math.max(4.3,fs).toFixed(2)}cqw">${esc(b)}</h3>`;
+  const fs=L<=19?Math.min(8,44/(.405*L)):Math.min(4.7,44/(.405*Math.max(larga,Math.ceil(L/2)+3)));
+  return `${a?`<span class="kd">${esc(a)}</span>`:''}<h3 style="font-size:${Math.max(4.1,fs).toFixed(2)}cqw">${esc(b)}</h3>`;
 }
 const visibles=x=>x.cols.filter(p=>genOk(p)&&tallasDe(p).length>0);
 function actual(x){const v=visibles(x);return v.find(p=>p.id===colorSel[x.k])||v[0]||null}

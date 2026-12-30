@@ -1,5 +1,5 @@
 {
- "_leeme": "Correcciones a mano para fotos que el medidor no acierta: [proporción ancho/alto x1000, x0, x1, y0, y1] en milésimas. y1=1000 significa que la foto corta a la persona por abajo.",
+ "_leeme": "Correcciones a mano para fotos que el medidor no acierta: [proporción ancho/alto x1000, x0, x1, y0, y1] en milésimas. y1=1000 significa que la foto corta a la persona por abajo. En _arriba van las fotos de pantalones que vienen sin cabeza: se apoyan en el borde de arriba.",
  "CHALECO.jpg": [
   1000,
   60,
@@ -41,5 +41,16 @@
   440,
   60,
   929
+ ],
+ "_arriba": [
+  "1FE28EA9-BFEF-4FA8-A48C-5605108E47EF.png",
+  "BOSTON_GRIS_CLARO_2.jpg",
+  "PANTALON_BOSTON.jpg",
+  "PANTALON_MONIQUE_NEGRO.jpg",
+  "PANTALON_MONIQUE_SUDADERA.jpg",
+  "PANTALON_MONIQUE_SUDADERA_2.jpg",
+  "PANTALON_MONIQUE_SUDADERA_AZUL.jpg",
+  "pantalon_marfil_de_sudadera_infantil.jpg",
+  "pantalon_negro_infantil.jpg"
  ]
 }
