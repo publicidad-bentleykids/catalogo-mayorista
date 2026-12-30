@@ -2,7 +2,7 @@
 """Ubica a la persona o la prenda dentro de cada foto de Shopify para que el catálogo la acomode a la izquierda.
 
 La foto NO se edita ni se copia: solo se guarda en data/encuadre.json dónde está el sujeto.
-  { "archivo_de_la_foto": [proporción ancho/alto x1000, x0, x1, y0, y1, fondo liso arriba 1/0, alto del fondo añadido o -1 si va pegada arriba, alto añadido abajo] }   (posiciones en milésimas)
+  { "archivo_de_la_foto": [proporción ancho/alto x1000, x0, x1, y0, y1, fondo liso arriba 1/0, alto del fondo añadido o -1 si va pegada arriba, alto añadido abajo, línea del borde a ocultar] }   (posiciones en milésimas)
 Si una foto todavía no está aquí, la página la muestra igual, centrada por defecto.
 
 Uso: python tools/encuadre.py            procesa solo las fotos nuevas
@@ -84,6 +84,17 @@ def acomodo(e):
     return H * a, CABEZA - y0 * H
 
 
+def borde_abajo(im):
+    """Milésimas del alto que ocupa una línea negra o blanca pegada al borde de abajo (error de exportación de la foto)."""
+    import numpy as np
+    a = np.asarray(im.convert("L"), dtype=float); h = len(a); m = a.mean(1); d = a.std(1)
+    for n in range(1, max(3, int(h * .02))):
+        liso = d[h - n:].max() < 14 and (m[h - n:].max() < 40 or m[h - n:].min() > 248)
+        if liso and np.abs(a[h - n] - a[h - n - 3]).mean() > 35:
+            return int(np.ceil(1000 * (n + 4) / h))
+    return 0
+
+
 def cargar_lama():
     import onnxruntime as ort
     global _lama
@@ -140,6 +151,9 @@ def falta_abajo(e):
 def abajo(k, im, e):
     """Si la foto no llega hasta abajo, crea img/abajo/<foto>.webp y devuelve su alto (milésimas del ancho)."""
     f = falta_abajo(e)
+    b = borde_abajo(im)
+    if b:   # se ignora la línea para que no se prolongue
+        im = im.crop((0, 0, im.width, round(im.height * (1 - b / 1000))))
     return guardar(k, prolongar(im, f, True), "abajo") if f else 0
 
 
@@ -178,7 +192,7 @@ def main():
                 r = fijo.get(k) or medir(im, ses) or [round(1000 * im.width / im.height), 200, 800, 50, 950]
                 r = r + [fondo_liso(im)]
                 r = r + [-1 if k in fijo["_arriba"] else arriba(k, im, r)]
-                nuevos[k] = r + [abajo(k, im, r)]
+                nuevos[k] = r + [abajo(k, im, r)] + ([borde_abajo(im)] if borde_abajo(im) else [])
             except Exception as e:
                 print("no se pudo:", k, str(e)[:80], file=sys.stderr)
     if o.salida:

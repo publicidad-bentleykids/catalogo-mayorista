@@ -292,18 +292,18 @@ function acomodo(e){
 }
 // La foto es la de Shopify, sin editar. Si no alcanza a llenar la tarjeta, solo se prolonga el fondo.
 function capaFoto(p){
-  const k=archivo(p.img),e=enc[k]||[700,220,780,60,960,1,0],{W,H,Y,X,corte}=acomodo(e),q=n=>n.toFixed(2)+'cqw',fin=Y+H;
+  const k=archivo(p.img),e=enc[k]||[700,220,780,60,960,1,0],{W,H,Y,X,corte}=acomodo(e),q=n=>n.toFixed(2)+'cqw',bd=(e[8]||0)/1000,fin=Y+H*(1-bd);
   const lz='alt="" loading="lazy" decoding="async"';
-  let fondo='';const f0=20;
+  let fondo='';const f0=corte?20:6;
   if(Y>0)fondo+=e[6]>0?`<img class="ar" src="img/arriba/${encodeURIComponent(k)}.webp" ${lz} style="left:${q(X)};width:${q(W)};height:${q(W*e[6]/1000)};top:${q(Y-W*e[6]/1000+W*4/512)}">`
     :`<div class="tr${enc[k]?'':' br'}" style="top:0;height:${q(Y+6)}"><img src="${esc(cdn(p.img,100))}" ${lz} style="left:${q(X-2)};width:${q((W+4)*(e[3]<30?14:1))};top:-2cqw;height:${q((Y+8)/.022)}"></div>`;
   if(fin<ALTO){   // hacia abajo: bruma del tono de la foto y, encima, el pantalón o el piso que continuó la IA
-    fondo+=`<div class="tr br" style="bottom:0;height:${q(ALTO-fin+f0)}"><img src="${esc(cdn(p.img,100))}" ${lz} style="left:${q(X-2)};width:${q(W+4)};bottom:-2cqw;height:${q((ALTO-fin+f0+2)/.012)}"></div>`;
+    fondo+=`<div class="tr${corte?' br':''}" style="bottom:0;height:${q(ALTO-fin+f0)}"><img src="${esc(cdn(p.img,100))}" ${lz} style="left:${q(X-2)};width:${q(W+4)};bottom:${q(-2-(ALTO-fin+f0+2)/.012*bd)};height:${q((ALTO-fin+f0+2)/.012)}"></div>`;
     if(e[7]>0){const mk=`linear-gradient(180deg,#000 ${q(W*.13)},transparent ${q(Math.min(W*e[7]/1000,W*.5))})`;fondo+=`<img class="ar" src="img/abajo/${encodeURIComponent(k)}.webp" ${lz} style="left:${q(X)};width:${q(W)};height:${q(W*e[7]/1000)};top:${q(fin-W*4/512)};-webkit-mask-image:${mk};mask-image:${mk}">`}
   }
-  const f1=Y>0&&!(e[6]>0)?5:0,f2=fin<ALTO&&!(e[7]>0)?18:0;
+  const f1=Y>0&&!(e[6]>0)?5:0,f2=fin<ALTO&&!(e[7]>0)?(corte?18:Math.min(5,Math.max(1,(1-e[4]/1000)*H))):0;
   const m=`linear-gradient(180deg,transparent 0,#000 ${q(f1)},#000 calc(100% - ${q(f2)}),transparent 100%)`;
-  return `<div class="fl" data-f="${esc(p.id)}">${fondo}<img class="im" src="${esc(cdn(p.img,900))}" srcset="${[500,700,900,1200].map(w=>esc(cdn(p.img,w))+' '+w+'w').join(', ')}" sizes="(min-width:720px) 480px, 112vw" alt="${esc(p.nombre+' '+limpio(p.color))}" loading="lazy" decoding="async" style="left:${q(X)};top:${q(Y)};width:${q(W)};height:${q(H)};background:url('${esc(cdn(p.img,100)).replace(/'/g,'%27')}') 0/100% 100%${f1||f2?`;-webkit-mask-image:${m};mask-image:${m}`:''}">${X+W<64?`<i class="nd" style="left:${q(X+W-14)}"></i>`:''}</div>`;
+  return `<div class="fl" data-f="${esc(p.id)}">${fondo}<img class="im" src="${esc(cdn(p.img,900))}" srcset="${[500,700,900,1200].map(w=>esc(cdn(p.img,w))+' '+w+'w').join(', ')}" sizes="(min-width:720px) 480px, 112vw" alt="${esc(p.nombre+' '+limpio(p.color))}" loading="lazy" decoding="async" style="left:${q(X)};top:${q(Y)};width:${q(W)};height:${q(H)}${bd?`;clip-path:inset(0 0 ${(bd*100).toFixed(1)}% 0)`:''};background:url('${esc(cdn(p.img,100)).replace(/'/g,'%27')}') 0/100% 100%${f1||f2?`;-webkit-mask-image:${m};mask-image:${m}`:''}">${X+W<64?`<i class="nd" style="left:${q(X+W-14)}"></i>`:''}</div>`;
 }
 function titulo(n){
   let t=n.replace(/\bbentley\s?kids\b/ig,'').replace(/\s+/g,' ').trim();t=t.replace(/\s+((para|de)\s+)?niñ[oa]s?$/i,'').replace(/^(\S+?)[.,]?\s+niñ[oa]s?\s+/i,'$1 ').replace(/[.,]$/,'').trim()||n;
