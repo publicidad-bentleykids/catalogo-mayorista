@@ -153,7 +153,7 @@ def suave(x):
     return x * x * (3 - 2 * x)
 
 
-def armar(im, e, k, tope=False, sin_ia=False, centro=False):
+def armar(im, e, k, tope=False, sin_ia=False, centro=False, baja=0):
     """im: foto; e: medida [as, x0, x1, y0, y1, liso]. Devuelve la imagen terminada de 640 x 1486."""
     import numpy as np
     from PIL import Image
@@ -164,7 +164,7 @@ def armar(im, e, k, tope=False, sin_ia=False, centro=False):
         cab = min(33, max(CABEZA, ALTO - 58 / r))
     alto = ALTO + .5 - cab if corte else min(49 / r, 139 - cab)
     if centro:                 # prenda sola o de cuerpo corto: más grande y a media altura
-        alto = min(56 / r, 118); cab = (ALTO - alto) * .45
+        alto = min(56 / r, 118); cab = (ALTO - alto) * .45 + baja
     elif tope and not corte:
         alto = min(56 / r, 139)
     if not corte and not tope and not centro and alto < 88:   # sentado o de cuerpo corto: baja un poco para no dejar vacío
@@ -294,7 +294,7 @@ def main():
                 e = [round(1000 * im.width / im.height), 0, 1000, 0, 1000]
             e = list(e[:5]) + [enc.fondo_liso(im)]
             persona = c or fx.get("persona") or e[3] > 25
-            p = armar(im, e, k, tope=fx.get("tope") or not c and ( (e[3] <= 6 and e[4] < 985)), centro=bool(fx.get("centro")) or objeto or (not c and e[3] > 6 and e[4] < 985))
+            p = armar(im, e, k, tope=fx.get("tope") or not c and ( (e[3] <= 6 and e[4] < 985)), centro=bool(fx.get("centro")) or objeto or (not c and e[3] > 6 and e[4] < 985), baja=fx.get("baja", 0))
             p.save(os.path.join(d, k + ".webp"), quality=80, method=6)
             nuevos[k] = [VER, hashlib.md5(p.tobytes()).hexdigest()[:6], len(c), version(F[k])]
             print("ok", k, e, "caras", len(c), "" if igual else "otra foto", flush=True)
