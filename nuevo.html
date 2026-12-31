@@ -255,18 +255,19 @@ const TONOS=[['azul bebe','#b5d3ea'],['azul cielo','#9ccbe8'],['azul claro','#a9
  ['verde militar','#4c5238'],['verde oliva','#6b6c3c'],['verde menta','#b4dcc8'],['verde pino','#1f4633'],['verde limon','#c6dd5a'],['verde manzana','#8fbf4d'],['verde','#3f7a4e'],
  ['gris claro','#cfcfd1'],['gris oscuro','#4a4b4f'],['gris medio','#86878b'],['gris','#9a9b9f'],['rosa claro','#f6d3dc'],['rosa oscuro','#c9637f'],['palo de rosa','#d3a39c'],['palo rosa','#d3a39c'],['rosa','#efb0c2'],
  ['vinotinto','#5e1726'],['fucsia','#d3277a'],['guayaba','#e8707a'],['salmon','#f2a08c'],['peach','#f7c3a4'],['mora leche','#a78fb8'],['lila','#c3aedb'],['rojo','#b9202c'],['amarillo','#f1cf52'],
- ['marfil','#f2ead9'],['avena','#dfd2bb'],['beige','#dccbb2'],['camel','#b98a5a'],['tabaco','#7d5633'],['taupe','#8d7f73'],['cafe','#5d3f2c'],['marron','#5a3b2a'],['blanco','#ffffff'],['negro','#050505']];
+ ['marfil','#f2ead9'],['avena','#dfd2bb'],['beige','#dccbb2'],['camel','#b98a5a'],['tabaco','#7d5633'],['taupe','#8d7f73'],['cafe','#5d3f2c'],['marron','#5a3b2a'],['blanco','#ffffff'],['negro','#050505'],['teddy club r','#b9202c']];
 const sinT=t=>limpio(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function muestra(p){
   const c=sinT(p.color);const t=TONOS.find(([n])=>c.includes(n));
   if(/raya/.test(c)&&t)return `background:repeating-linear-gradient(90deg,${t[1]} 0 14%,${t[0]==='blanco'||t[0]==='marfil'?'#8b8b8b':'#fff'} 14% 24%)`;
-  if(t&&!/camufl|animal|escoses|leon|zorra|teddy|astronaut|manga/.test(c))return 'background:'+t[1];
+  const mg=c.split(' manga ');if(mg.length===2){const [x,y]=mg.map(z=>TONOS.find(([n])=>z.includes(n.replace(/o$/,''))));if(x&&y)return `background:linear-gradient(115deg,${x[1]} 62%,${y[1]} 62%)`}
+  if(t&&!/camufl|animal|escoses|leon|zorra|astronaut/.test(c))return 'background:'+t[1];
   if(p.fref&&t)return 'background:'+t[1];
-  return `background:#333 url('${foto(p).replace(/'/g,'%27')}') 42% 34%/480%`;
+  return `background:#333 url('${foto(p).replace(/'/g,'%27')}') 42% ${/falda/i.test(p.nombre)?80:/pantal/i.test(p.nombre)?72:/jean/i.test(p.nombre)?47:57}%/620%`;
 }
 // Cada foto llega lista y del mismo tamaño (tools/panel.py). Si una es muy nueva y aún no está, se muestra la de Shopify.
 const foto=p=>{const k=archivo(p.img),v=panel[k];return v&&v[1]?`img/panel/${encodeURIComponent(k)}.webp?v=${v[0]}${v[1]}`:cdn(p.img,900)};
-const capaFoto=p=>`<div class="fl" data-f="${esc(p.id)}" data-s="${esc(foto(p))}"><img class="im" src="${esc(foto(p))}" width="640" height="1672" alt="${esc(p.nombre+' '+limpio(p.color))}" loading="lazy" decoding="async"></div>`;
+const capaFoto=p=>`<div class="fl" data-f="${esc(p.id)}" data-s="${esc(foto(p))}"><img class="im" src="${esc(foto(p))}" width="640" height="1486" alt="${esc(p.nombre+' '+limpio(p.color))}" loading="lazy" decoding="async"></div>`;
 function titulo(n){
   let t=n.replace(/\bbentley\s?kids\b/ig,'').replace(/\s+/g,' ').trim();t=t.replace(/\s+((para|de)\s+)?niñ[oa]s?$/i,'').replace(/^(\S+?)[.,]?\s+niñ[oa]s?\s+/i,'$1 ').replace(/[.,]$/,'').trim()||n;
   const i=/^crop top /i.test(t)?8:t.indexOf(' ');const a=i>0?t.slice(0,i):'',b=i>0?t.slice(i+1):t;

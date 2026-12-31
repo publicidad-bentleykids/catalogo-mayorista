@@ -115,13 +115,7 @@
   "tope": true
  },
  "pantalon_mana_ni_o_cafe.jpg": {
-  "caja": [
-   0,
-   0.02,
-   0.585,
-   0.68
-  ],
-  "centro": true
+  "foto": "img/fuente/mana-cafe.jpg"
  },
  "Gemini_Generated_Image_3d6sb23d6sb23d6s.png": {
   "foto": "img/fuente/bombon-marfil.jpg"
