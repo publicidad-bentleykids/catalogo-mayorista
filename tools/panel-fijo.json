@@ -1,0 +1,147 @@
+{
+ "_leeme": "Correcciones a mano por foto. foto: usar otra foto; caja: usar solo un pedazo [izq, arriba, der, abajo] (hojas con varias fotos); tope: la foto no tiene cabeza, va pegada arriba.",
+ "chaqueta-tiramisu-acolchada-nina-cuello-alto-estampado-pata-de-gallo-fucsia-bentley-kids.jpg": {
+  "foto": "https://cdn.shopify.com/s/files/1/0777/8707/0751/files/chaqueta-acolchada-nina-cuello-alto-estampado-pata-de-gallo-fucsia-bentley-kids-modelo.png?v=1792610184"
+ },
+ "ESCOSES_GRIS_GABAN.jpg": {
+  "foto": "https://cdn.shopify.com/s/files/1/0777/8707/0751/files/GABAN_ESCOSES_GRIS.jpg?v=1776378939"
+ },
+ "pantalon_marfil_de_sudadera_infantil.jpg": {
+  "foto": "https://cdn.shopify.com/s/files/1/0777/8707/0751/files/pantalon_de_sudadera_marfil.jpg?v=1789011217"
+ },
+ "pantalon_negro_infantil.jpg": {
+  "foto": "https://cdn.shopify.com/s/files/1/0777/8707/0751/files/pantalon_infantil_negro.jpg?v=1783630949"
+ },
+ "1FE28EA9-BFEF-4FA8-A48C-5605108E47EF.png": {
+  "foto": "https://cdn.shopify.com/s/files/1/0777/8707/0751/files/3BD464FF-9BC9-4A0C-A43B-399A4F7A369F.png?v=1777746355",
+  "caja": [
+   0,
+   0,
+   0.5,
+   1
+  ]
+ },
+ "jean-cargo-animal-print-verde-bolsillos-cargo-bentley-kids.webp": {
+  "foto": "https://cdn.shopify.com/s/files/1/0777/8707/0751/files/jean-cargo-animal-print-verde-pierna-ancha-nina-bentley-kids.webp?v=1797530618",
+  "tope": true
+ },
+ "jean-corazon-cafe-bordado-corazones-bentley-kids.webp": {
+  "foto": "https://cdn.shopify.com/s/files/1/0777/8707/0751/files/jean-corazon-cafe-pierna-ancha-nina-raqueta-bentley-kids.png?v=1797529170",
+  "tope": true
+ },
+ "CHALECO.jpg": {
+  "foto": "https://cdn.shopify.com/s/files/1/0777/8707/0751/files/CHALECO_BLANCO_INFANTIL.jpg?v=1777666494"
+ },
+ "CHALECO_NI_A_NEGRO.jpg": {
+  "foto": "https://cdn.shopify.com/s/files/1/0777/8707/0751/files/CHALECO_NI_A.jpg?v=1777666193"
+ },
+ "GABAN_NI_A_CAMEL.jpg": {
+  "foto": "https://cdn.shopify.com/s/files/1/0777/8707/0751/files/CAMELGABAN_NI_A.jpg?v=1776409625"
+ },
+ "buzo_pupa_beige.jpg": {
+  "caja": [
+   0,
+   0,
+   0.333,
+   0.5
+  ]
+ },
+ "buzo_pupa_rosa.jpg": {
+  "caja": [
+   0,
+   0,
+   0.333,
+   0.5
+  ]
+ },
+ "buzo_pupa_marfil.jpg": {
+  "caja": [
+   0,
+   0,
+   0.5,
+   0.5
+  ]
+ },
+ "buzo_pupa_verde_limon.jpg": {
+  "caja": [
+   0,
+   0,
+   0.5,
+   0.5
+  ]
+ },
+ "camisa_para_ni_o_negra.jpg": {
+  "caja": [
+   0,
+   0.42,
+   0.62,
+   1
+  ]
+ },
+ "camiseta_blanca_infantil.jpg": {
+  "caja": [
+   0,
+   0,
+   0.5,
+   1
+  ]
+ },
+ "beisbolera_gris_manga_azul_3.jpg": {
+  "foto": "https://cdn.shopify.com/s/files/1/0777/8707/0751/files/beisbolera_gris_manga_azul_2.jpg?v=1753198809"
+ },
+ "tiramisu_camel1.webp": {
+  "foto": "https://cdn.shopify.com/s/files/1/0777/8707/0751/files/tiramisu_camel.webp?v=1772642834",
+  "medida": [
+   667,
+   167,
+   812,
+   107,
+   1000
+  ]
+ },
+ "cazadora_animalitos_astronautas_azul_oscuro_3_3ccb9aaa-44b3-415b-9b9b-b7a6303983b2.jpg": {
+  "foto": "https://cdn.shopify.com/s/files/1/0777/8707/0751/files/cazadora_animalitos_astronautas_azul_oscuro_2_f5308e59-6e05-4b17-b3b6-dd55894d1c65.jpg?v=1758057348",
+  "caja": [
+   0.04,
+   0.07,
+   0.96,
+   1
+  ]
+ },
+ "0A3A5945.jpg": {
+  "foto": "https://cdn.shopify.com/s/files/1/0777/8707/0751/files/0A3A5941.jpg?v=1703778744"
+ },
+ "blusa_lurex_rayas_infantil.jpg": {
+  "tope": true
+ },
+ "pantalon_mana_ni_o_cafe.jpg": {
+  "caja": [
+   0,
+   0.02,
+   0.585,
+   0.68
+  ],
+  "centro": true
+ },
+ "Gemini_Generated_Image_3d6sb23d6sb23d6s.png": {
+  "foto": "img/fuente/bombon-marfil.jpg"
+ },
+ "Gemini_Generated_Image_3m1tnk3m1tnk3m1t_1.png": {
+  "centro": true
+ },
+ "Gemini_Generated_Image_l0f71al0f71al0f7.png": {
+  "foto": "img/fuente/british-camel.jpg"
+ },
+ "ChatGPT_Image_23_abr_2026_19_09_21.png": {
+  "foto": "img/fuente/gorro-amarillo.jpg"
+ },
+ "tiramisu_rosa.webp": {
+  "medida": [
+   667,
+   152,
+   831,
+   93,
+   1000
+  ]
+ }
+}

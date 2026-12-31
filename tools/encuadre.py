@@ -116,7 +116,7 @@ def prolongar(im, falta, abajo=False):
     hecho = im.convert("RGB").resize((w, round(im.height * w / im.width)), Image.LANCZOS)
     total, hizo = min(int(falta * w) + 12, 480), 0
     while hizo < total:   # por pasos cortos, para que salga natural
-        ext = min(130 if abajo else 150, total - hizo)
+        ext = min(185, total - hizo)
         cv, mk = Image.new("RGB", (w, 512)), np.zeros((1, 1, 512, 512), "f4")
         if abajo:
             cv.paste(hecho.crop((0, hecho.height - (512 - ext), w, hecho.height)), (0, 0)); mk[:, :, 510 - ext:] = 1

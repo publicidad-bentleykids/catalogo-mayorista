@@ -28,7 +28,10 @@ Cada hora `catalogo-nuevos` (Supabase) registra los productos de Shopify de los 
 Cada día `.github/workflows/recortes.yml` ejecuta `tools/recortar.py`: quita el fondo de la foto de Shopify, guarda `img/nuevos/<id>.webp`, actualiza `data/recortes.json` y republica la página. La página arma el diseño navideño (fondo verde, niño recortado, texto, tallas en vivo). Para cambiar de temporada solo se cambia el CSS de `.pv` en `index.html`. Se puede lanzar a mano en Actions → "Recortar productos nuevos".
 
 ## Rediseño (vista previa en `nuevo.html`)
-Una sola tarjeta por producto: foto de Shopify sin editar a la izquierda, difuminado a negro, y a la derecha precio, colores, tallas con unidades disponibles y botón de carrito. Usa el mismo inventario, reservas y avisos que `index.html`.
-- `data/encuadre.json`: dónde está el niño o la prenda en cada foto, para acomodarla. Lo actualiza `tools/encuadre.py` (`.github/workflows/encuadre.yml`, cada 5 minutos, solo fotos nuevas). Si una foto aún no está medida, se muestra centrada.
-- `tools/encuadre-fijo.json`: correcciones a mano.
+
+- `nuevo.html` se edita directamente.
+- `img/panel/<foto>.webp`: la imagen terminada de cada color, todas de 640 x 1486. El celular solo muestra esa imagen ya lista. Las arma `tools/panel.py`: ubica al niño, alinea las cabezas, completa el fondo de arriba y, si la foto viene cortada en la cintura, la lleva real hasta abajo.
+- `data/panel.json`: qué imágenes ya están listas. Mientras una foto nueva no esté armada, se muestra la de Shopify.
+- `tools/panel-fijo.json`: correcciones a mano (usar otra foto, usar solo un pedazo). `data/encuadre.json` y `tools/encuadre-fijo.json`: medidas de cada foto.
+- Automático: cada 5 minutos la función `catalogo-encuadre` de Supabase revisa si hay fotos nuevas y arranca `.github/workflows/encuadre.yml`, que las arma y publica.
 - Al aprobarlo: `nuevo.html` pasa a ser `index.html` y se apaga `recortes.yml`.

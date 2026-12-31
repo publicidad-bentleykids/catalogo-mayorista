@@ -1,5 +1,5 @@
-// Cada 5 minutos (cron de Supabase): si hay fotos nuevas de Shopify sin acomodar, arranca el proceso de GitHub que las mide
-// y les prolonga el fondo. Si no hay nada nuevo, no hace nada. El token sale del secreto GITHUB_TOKEN_CATALOGO y nunca se muestra.
+// Cada 5 minutos (cron de Supabase): si hay fotos nuevas de Shopify sin armar, arranca el proceso de GitHub que deja
+// lista la imagen de cada una (tools/panel.py). Si no hay nada nuevo, no hace nada. El token sale del secreto GITHUB_TOKEN_CATALOGO y nunca se muestra.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const REPO = "publicidad-bentleykids/catalogo-mayorista", FLUJO = "encuadre.yml";
@@ -16,8 +16,8 @@ Deno.serve(async () => {
       for (const f of data || []) if (f.foto) fotos.add(clave(f.foto));
       if (!data || data.length < 1000) break;
     }
-    const r = await fetch(`https://raw.githubusercontent.com/${REPO}/main/data/encuadre.json`, { signal: AbortSignal.timeout(15000) });
-    if (!r.ok) throw new Error("no se pudo leer encuadre.json");
+    const r = await fetch(`https://raw.githubusercontent.com/${REPO}/main/data/panel.json`, { signal: AbortSignal.timeout(15000) });
+    if (!r.ok) throw new Error("no se pudo leer panel.json");
     const medidas = await r.json();
     const faltan = [...fotos].filter((k) => !(k in medidas)).length;
     if (!faltan) return json({ ok: true, faltan: 0 });
