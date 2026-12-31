@@ -7,7 +7,7 @@
 <meta property="og:title" content="Catálogo mayorista Bentley Kids">
 <meta property="og:description" content="Escoge colores, tallas y cantidades y envía tu pedido por WhatsApp.">
 <meta property="og:image" content="https://publicidad-bentleykids.github.io/catalogo-mayorista/img/portada/familia-1000.webp">
-<meta name="theme-color" content="#0b0b0c">
+<meta name="theme-color" content="#f7eee4">
 <meta name="robots" content="noindex">
 <title>Catálogo mayorista Bentley</title>
 <link rel="preload" href="fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -17,61 +17,76 @@
 <style>
 @font-face{font-family:"Bebas Neue";font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin.woff2) format("woff2")}
 @font-face{font-family:Montserrat;font-weight:400 700;font-display:swap;src:url(fonts/montserrat-latin.woff2) format("woff2")}
-:root{color-scheme:dark;--pag:#ebe2d5;--pagt:#1b1816;--pagm:#6a6057;--bronce:#8a6233;--bg:#0b0b0c;--card:#111113;--ink:#f6f4f1;--mut:#a5a2a0;--line:#2b2b2f;--oro:#f1d1a3;--tinta:#111;--t:"Bebas Neue",Impact,sans-serif}
+:root{color-scheme:dark;--pag:#f7eee4;--pagt:#1b1816;--pagm:#6a6057;--bronce:#8a6233;--bg:#0b0b0c;--card:#111113;--ink:#f6f4f1;--mut:#a5a2a0;--line:#2b2b2f;--oro:#f1d1a3;--tinta:#111;--t:"Bebas Neue",Impact,sans-serif}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--pag);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
 h1,h2,h3{font-family:var(--t);font-weight:400;letter-spacing:.5px;line-height:1;margin:0}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--oro);outline-offset:2px}
 .pad{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-/* encabezado */
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);box-shadow:0 6px 24px rgba(40,28,14,.22);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"marca carro" "tabs tabs" "filtros filtros";align-items:center;gap:0 4px;padding-block:6px 0}
-.brand{grid-area:marca;justify-self:start;display:flex;align-items:center;gap:10px;border:0;background:none;padding:2px 0;text-align:left}
-.brand svg{width:42px;height:40px;flex:none}
-.brand span{border-left:1.5px solid rgba(255,255,255,.75);padding-left:10px;display:block}
-.brand b{display:block;font-family:var(--t);font-weight:400;font-size:27px;line-height:.95;letter-spacing:1.2px;white-space:nowrap}
-.brand small{display:block;font-size:9px;font-weight:600;letter-spacing:.2em;line-height:1.5;white-space:nowrap;text-transform:uppercase}
-.cartbtn{border:0;background:none;width:48px;height:48px;display:grid;place-items:center;padding:0;position:relative}
-.cartbtn{grid-area:carro;margin-right:-6px}
+/* encabezado = portada. Un solo bloque: al entrar ocupa la pantalla (foto, título y botones); al subir se
+   encoge y queda fijo arriba con el logo, el carrito, Niños/Niñas y los filtros (clase .fijo) */
+:root{--cr:#f7eee4;--cafe:#4a2b1a;--hc:152px}
+@media(min-width:900px){:root{--hc:118px}}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--cr);z-index:30}
+#tope{height:var(--ht,100svh);position:relative}
+header{color:#17110d;background:var(--cr);display:grid;position:relative}
+header i{font-style:normal}
+.brand{grid-area:marca;border:0;background:none;padding:0;color:inherit}
+.brand svg{color:var(--cafe);flex:none}
+.brand b{display:block;font-family:var(--t);font-weight:400;white-space:nowrap;text-transform:uppercase}
+.brand small{display:block;font-weight:700;white-space:nowrap;text-transform:uppercase}
+.cartbtn{border:0;background:none;width:48px;height:48px;display:grid;place-items:center;padding:0;position:relative;color:inherit}
 .cartbtn svg{width:32px;height:32px}
-.badge{position:absolute;top:1px;right:0;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:var(--oro);color:var(--tinta);font-size:12.5px;font-weight:700;line-height:21px;text-align:center}
+.badge{position:absolute;top:1px;right:0;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:var(--cafe);color:#fff;font-size:12.5px;font-weight:700;line-height:21px;text-align:center}
 .cartbtn .ctm{display:none}
-.cartbtn.has{color:var(--oro)}
 .cartbtn.bump{animation:bump .5s}@keyframes bump{35%{transform:scale(1.2)}70%{transform:scale(.94)}}
 .gtabs{grid-area:tabs;display:grid;grid-template-columns:1fr 1fr}
-.gtabs button{border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);font-weight:600;font-size:15px;min-height:46px;white-space:nowrap;transition:color .2s,border-color .2s}
-.gtabs button[aria-pressed=true]{color:var(--oro);border-color:var(--oro)}
-@media(min-width:900px){header{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"marca tabs carro" "filtros filtros filtros";padding-block:0;gap:0 18px}.brand{padding-block:12px}.gtabs{justify-self:center;width:440px;align-self:stretch}.gtabs button{font-size:16px}}
-.filtros{grid-area:filtros;display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;height:52px;align-items:center;border-top:1px solid var(--line);margin-inline:calc(-1*max(4vw,16px));padding-inline:max(4vw,16px);scroll-padding-inline:16px}
+.gtabs button{border:0;white-space:nowrap}
+.filtros{grid-area:filtros;display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;height:54px;align-items:center;padding-inline:max(4vw,16px);scroll-padding-inline:16px}
 .filtros::-webkit-scrollbar{display:none}
-.filtros button{flex:none;height:36px;padding:0 15px;border-radius:99px;border:1px solid #47474d;background:none;color:#e9e6e2;font-size:14px;font-weight:600;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
-.filtros button[aria-current=true]{background:var(--oro);border-color:var(--oro);color:var(--tinta)}
-@media(min-width:900px){.filtros{gap:6px}.filtros button{padding:0 12px;font-size:13px;height:34px}.filtros button:first-child{margin-left:auto}.filtros button:last-child{margin-right:auto}}
-/* portada: se ve al entrar y desaparece al bajar o al escoger Niño o Niña */
-.portada{--cr:#f7eee4;--cafe:#4a2b1a;background:var(--cr);color:var(--cafe);min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding-bottom:max(22px,env(safe-area-inset-bottom,0px))}
-.conport::before{background:#f7eee4}
-.pt{position:relative;display:grid;justify-items:center;padding:12px 16px 12px;color:#17110d;flex:none}
-.pt .logo{display:grid;justify-items:center}.pt .logo svg{width:50px;height:46px;color:var(--cafe)}
-.pt b{font-family:var(--t);font-weight:400;font-size:44px;line-height:.92;letter-spacing:1.5px;margin-top:3px}
-.pt small{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:700;letter-spacing:.24em;line-height:1.3;margin-top:3px}
-.pt small::before,.pt small::after{content:"";width:30px;height:1.5px;background:var(--cafe)}
-.pt .cartbtn{grid-area:auto;position:absolute;right:12px;top:50%;margin:-24px 0 0;color:#17110d}.pt .badge{background:var(--cafe);color:#fff}
-.pf{position:relative;flex:1 1 0;min-height:250px;overflow:hidden}
+.filtros button{flex:none;height:36px;padding:0 15px;border-radius:99px;border:1px solid #cdb9a6;background:none;color:var(--cafe);font-size:14px;font-weight:600;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.filtros button[aria-current=true]{background:var(--cafe);border-color:var(--cafe);color:#fff}
+header :focus-visible{outline-color:var(--cafe)}
+/* 1. portada */
+header:not(.fijo){height:100vh;height:100svh;min-height:540px;grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-columns:minmax(0,1fr);grid-template-areas:"marca" "foto" "titulo" "tabs" "filtros";padding-top:env(safe-area-inset-top,0px)}
+header:not(.fijo) .m{display:none}
+header:not(.fijo) .brand{display:grid;justify-items:center;justify-self:center;padding:11px 0 11px}
+header:not(.fijo) .brand svg{width:50px;height:46px}
+header:not(.fijo) .brand span{display:grid;justify-items:center}
+header:not(.fijo) .brand b{font-size:44px;line-height:.92;letter-spacing:1.5px;margin-top:3px}
+header:not(.fijo) .brand small{display:flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.24em;line-height:1.3;margin-top:3px}
+header:not(.fijo) .brand small::before,header:not(.fijo) .brand small::after{content:"";width:30px;height:1.5px;background:var(--cafe)}
+header:not(.fijo) .cartbtn{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 38px)}
+.pf{grid-area:foto;position:relative;overflow:hidden}
 .pf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 56%;display:block}
-.pf::after{content:"";position:absolute;inset:auto 0 -1px;height:17%;background:linear-gradient(rgba(247,238,228,0),#f7eee4)}
-.pc{flex:none;padding:10px 18px 0;text-align:center}
-.portada h2{font-family:Montserrat,sans-serif;font-weight:400;font-size:clamp(20px,6.1vw,30px);line-height:1.28;letter-spacing:.01em;text-transform:uppercase}.portada h2 b{font-weight:700;white-space:nowrap}
-.osl{display:flex;align-items:center;justify-content:center;gap:16px;margin:12px 0 16px}.osl::before,.osl::after{content:"";width:22%;max-width:110px;height:1.5px;background:var(--cafe)}.osl svg{width:29px;height:27px}
-.pb{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px;margin:auto}
-.pb button{border:0;border-radius:18px;background:var(--cafe);color:#fff;min-height:92px;padding:12px 8px 11px;display:grid;justify-items:center;align-content:center;gap:5px;font-weight:700;font-size:19px;letter-spacing:.03em;line-height:1.2;box-shadow:0 0 0 3px #fffaf4,0 12px 24px -8px rgba(74,43,26,.45);transition:transform .15s,background .2s}
-.pb button:active{transform:scale(.97)}.pb svg{width:40px;height:37px}.pb i{font-style:normal;font-weight:500;margin-left:7px}
-@media(hover:hover){.pb button:hover{background:#5d3823}}
-.conport #cartbar{display:none}
-@media(max-height:620px){.pb button{min-height:76px;font-size:17px}.pb svg{width:32px;height:30px}.osl{margin:7px 0 11px}.pt b{font-size:36px}.pt .logo svg{width:40px;height:37px}.pf{min-height:190px}}
-@media(min-width:900px){.portada{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto 1fr;padding:0}.pt{grid-column:1;padding-top:34px}.pt .cartbtn{position:fixed;top:44px;right:26px;z-index:2;background:#f7eee4;border-radius:50%;width:56px;height:56px}.pf{grid-column:2;grid-row:1/3;height:100vh}.pf img{object-position:52% 50%}.pf::after{inset:0 auto 0 -1px;width:7%;height:auto;background:linear-gradient(270deg,rgba(247,238,228,0),#f7eee4)}.pc{align-self:center;padding:0 40px 60px}.pt b{font-size:62px}.pt small{font-size:15px}.pt .logo svg{width:66px;height:61px}.portada h2{font-size:clamp(28px,2.7vw,42px)}.pb button{min-height:124px;font-size:23px}.pb svg{width:52px;height:48px}.osl{margin:22px 0 28px}}
+.pf::after{content:"";position:absolute;inset:auto 0 -1px;height:15%;background:linear-gradient(rgba(247,238,228,0),#f7eee4)}
+.pc{grid-area:titulo;padding:6px 16px 0;text-align:center;color:var(--cafe)}
+.pc h2{font-family:Montserrat,sans-serif;font-weight:400;font-size:clamp(19px,5.9vw,30px);line-height:1.26;letter-spacing:.01em;text-transform:uppercase}.pc h2 b{font-weight:700;white-space:nowrap}
+.osl{display:flex;align-items:center;justify-content:center;gap:16px;margin:9px 0 13px}.osl::before,.osl::after{content:"";width:22%;max-width:110px;height:1.5px;background:var(--cafe)}.osl svg{width:28px;height:26px}
+header:not(.fijo) .gtabs{gap:12px;padding:0 18px 8px;width:100%;max-width:560px;margin-inline:auto}
+header:not(.fijo) .gtabs button{border-radius:18px;background:var(--cafe);color:#fff;min-height:86px;padding:10px 8px;display:grid;justify-items:center;align-content:center;gap:5px;font-weight:700;font-size:19px;letter-spacing:.03em;line-height:1.2;text-transform:uppercase;box-shadow:0 0 0 3px #fffaf4,0 12px 24px -8px rgba(74,43,26,.45);transition:transform .15s,background .2s}
+header:not(.fijo) .gtabs button:active{transform:scale(.97)}
+.gtabs svg{width:38px;height:35px}.gtabs .f{font-weight:500;margin-left:7px}
+@media(hover:hover){header:not(.fijo) .gtabs button:hover{background:#5d3823}}
+@media(max-height:620px){header:not(.fijo) .gtabs button{min-height:70px;font-size:17px}.gtabs svg{width:30px;height:28px}.osl{display:none}.pc{padding-bottom:12px}header:not(.fijo) .brand b{font-size:36px}header:not(.fijo) .brand svg{width:40px;height:37px}header:not(.fijo) .cartbtn{top:28px}}
+@media(min-width:900px){header:not(.fijo){grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:auto minmax(0,1fr) auto minmax(30px,.8fr) auto;grid-template-areas:"marca foto" "titulo foto" "tabs foto" ". foto" "filtros filtros"}header:not(.fijo) .brand{padding-top:30px}header:not(.fijo) .brand svg{width:66px;height:61px}header:not(.fijo) .brand b{font-size:62px}header:not(.fijo) .brand small{font-size:15px}.pc{align-self:end}.pc h2{font-size:clamp(26px,2.6vw,42px)}.osl{margin:20px 0 26px}header:not(.fijo) .gtabs button{min-height:118px;font-size:22px}.gtabs svg{width:50px;height:46px}header:not(.fijo) .cartbtn{background:var(--cr);border-radius:50%;width:58px;height:58px;top:22px;right:24px}.pf img{object-position:52% 50%}.pf::after{inset:0 auto 0 -1px;width:7%;height:auto;background:linear-gradient(270deg,rgba(247,238,228,0),#f7eee4)}}
+/* 2. fijo arriba */
+header.fijo{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);z-index:20;height:var(--hc);box-shadow:0 6px 22px rgba(74,43,26,.16);grid-template-columns:minmax(0,1fr) auto;grid-template-rows:52px 46px 54px;grid-template-areas:"marca carro" "tabs tabs" "filtros filtros";align-items:center}
+header.fijo .pf,header.fijo .pc,header.fijo .gtabs svg,header.fijo .f{display:none}
+header.fijo .brand{display:flex;align-items:center;gap:10px;justify-self:start;padding-left:max(4vw,16px);text-align:left}
+header.fijo .brand svg{width:40px;height:37px}
+header.fijo .brand span{border-left:1.5px solid rgba(74,43,26,.5);padding-left:10px}
+header.fijo .brand b{font-size:26px;line-height:.95;letter-spacing:1.2px}
+header.fijo .brand small{font-size:9px;letter-spacing:.2em;line-height:1.5}
+header.fijo .cartbtn{grid-area:carro;margin-right:max(calc(4vw - 6px),10px)}
+header.fijo .gtabs{align-self:stretch;padding-inline:max(4vw,16px);border-bottom:1px solid #dfcfbf}
+header.fijo .gtabs button{background:none;border-bottom:3px solid transparent;margin-bottom:-1px;color:#8c7767;font-weight:600;font-size:15px;transition:color .2s,border-color .2s}
+header.fijo .gtabs button[aria-pressed=true]{color:var(--cafe);border-color:var(--cafe);font-weight:700}
+@media(min-width:900px){header.fijo{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:64px 54px;grid-template-areas:"marca tabs carro" "filtros filtros filtros"}header.fijo .gtabs{justify-self:center;width:440px;border:0}header.fijo .gtabs button{font-size:16px}.filtros{gap:6px}.filtros button{padding:0 12px;font-size:13px;height:34px}.filtros button:first-child{margin-left:auto}.filtros button:last-child{margin-right:auto}}
 /* entrada */
-.intro{padding-block:22px 6px;max-width:1360px;margin:auto}
+.oc{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.intro{padding-block:16px 0;max-width:1360px;margin:auto}
 .intro{color:var(--pagt)}.intro h1{font-size:clamp(44px,12vw,76px)}
 .intro p{margin:6px 0 0;color:var(--pagm);max-width:44ch}
 .intro .n{color:var(--bronce);font-weight:600;font-size:14px;min-height:21px}
@@ -170,24 +185,17 @@ body.hascart #toasts{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 </head>
 <body data-g="nino">
 
-<section class="portada" id="portada" aria-label="Portada">
-  <div class="pt"><div class="logo"><svg viewBox="0 0 60 56" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M14.2 17.5A8.3 8.3 0 1 1 22.6 7.2M37.4 7.2a8.3 8.3 0 1 1 8.4 10.3"/><path d="M30 6.6c14.4 0 24.4 9.600 24.400 23.200S44.400 53 30 53 5.600 43.400 5.600 29.800 15.600 6.600 30 6.600Z"/><ellipse cx="30" cy="38" rx="10.200" ry="8.200"/><ellipse cx="30" cy="34.800" rx="3.600" ry="2.300" fill="currentColor" stroke="none"/><circle cx="19.500" cy="26" r="1.900" fill="currentColor" stroke="none"/><circle cx="40.500" cy="26" r="1.900" fill="currentColor" stroke="none"/></svg><b>Bentley</b><small>MAYORISTA</small></div>
-    <button class="cartbtn" id="pcart" aria-label="Abrir mi carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 4h2.600l2.300 10.600a1.500 1.500 0 0 0 1.500 1.200h8.200a1.500 1.500 0 0 0 1.500-1.100L20.600 8H6" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.600" cy="19.300" r="1.400" fill="none" stroke="currentColor" stroke-width="1.400"/><circle cx="16.800" cy="19.300" r="1.400" fill="none" stroke="currentColor" stroke-width="1.400"/></svg><span class="badge" id="pcount">0</span></button></div>
-  <div class="pf"><picture><source media="(min-width:900px)" srcset="img/portada/familia-1600.webp"><img src="img/portada/familia-1000.webp" alt="Mamá, niño y niña con prendas Bentley Kids" fetchpriority="high"></picture></div>
-  <div class="pc"><h2>Moda al por mayor<br>para <b>toda la familia</b></h2><div class="osl"><svg viewBox="0 0 60 56" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M14.2 17.5A8.3 8.3 0 1 1 22.6 7.2M37.4 7.2a8.3 8.3 0 1 1 8.4 10.3"/><path d="M30 6.6c14.4 0 24.4 9.600 24.400 23.200S44.400 53 30 53 5.600 43.400 5.600 29.800 15.600 6.600 30 6.600Z"/><ellipse cx="30" cy="38" rx="10.200" ry="8.200"/><ellipse cx="30" cy="34.800" rx="3.600" ry="2.300" fill="currentColor" stroke="none"/><circle cx="19.500" cy="26" r="1.900" fill="currentColor" stroke="none"/><circle cx="40.500" cy="26" r="1.900" fill="currentColor" stroke="none"/></svg></div>
-    <div class="pb"><button id="p-nino"><svg viewBox="0 0 60 56" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M14.2 17.5A8.3 8.3 0 1 1 22.6 7.2M37.4 7.2a8.3 8.3 0 1 1 8.4 10.3"/><path d="M30 6.6c14.4 0 24.4 9.600 24.400 23.200S44.400 53 30 53 5.600 43.400 5.600 29.800 15.600 6.600 30 6.600Z"/><ellipse cx="30" cy="38" rx="10.200" ry="8.200"/><ellipse cx="30" cy="34.800" rx="3.600" ry="2.300" fill="currentColor" stroke="none"/><circle cx="19.500" cy="26" r="1.900" fill="currentColor" stroke="none"/><circle cx="40.500" cy="26" r="1.900" fill="currentColor" stroke="none"/></svg><span>NIÑO<i aria-hidden="true">→</i></span></button><button id="p-nina"><svg viewBox="0 0 60 56" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M25 18.500C18 9 8 6.500 5.500 10.500c-2 4-1 13 1.500 17 2.500 3.500 12 1 18-4.500M35 18.500C42 9 52 6.500 54.500 10.500c2 4 1 13-1.500 17-2.500 3.500-12 1-18-4.500"/><rect x="24.500" y="15.500" width="11" height="11" rx="4"/><path d="M25.500 26 15 46l7.500-1.500L26 51l5-20M34.500 26 45 46l-7.500-1.500L34 51l-5-20M12 14.500c4 .5 8 2.500 11 5M48 14.500c-4 .5-8 2.500-11 5"/></svg><span>NIÑA<i aria-hidden="true">→</i></span></button></div></div>
-</section>
-<script>if(/[?&]g=/.test(location.search))document.getElementById('portada').remove();else{document.body.classList.add('conport');if('scrollRestoration' in history)history.scrollRestoration='manual'}</script>
-
-<header class="pad">
-  <button class="brand" id="home" aria-label="Bentley Kids: recargar el catálogo"><svg viewBox="0 0 60 56" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M14.2 17.5A8.3 8.3 0 1 1 22.6 7.2M37.4 7.2a8.3 8.3 0 1 1 8.4 10.3"/><path d="M30 6.6c14.4 0 24.4 9.600 24.400 23.200S44.400 53 30 53 5.600 43.400 5.600 29.800 15.600 6.600 30 6.600Z"/><ellipse cx="30" cy="38" rx="10.200" ry="8.200"/><ellipse cx="30" cy="34.800" rx="3.600" ry="2.300" fill="currentColor" stroke="none"/><circle cx="19.500" cy="26" r="1.900" fill="currentColor" stroke="none"/><circle cx="40.500" cy="26" r="1.900" fill="currentColor" stroke="none"/></svg><span><b>Bentley Kids</b><small>Catálogo mayorista</small></span></button>
-  <div class="gtabs" role="group" aria-label="Elige el catálogo"><button id="t-nino" aria-pressed="true">Catálogo Niños</button><button id="t-nina" aria-pressed="false">Catálogo Niñas</button></div>
+<div id="tope"><header id="cab">
+  <button class="brand" id="home" aria-label="Bentley Mayorista: volver al inicio"><svg viewBox="0 0 60 56" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M14.2 17.5A8.3 8.3 0 1 1 22.6 7.2M37.4 7.2a8.3 8.3 0 1 1 8.4 10.3"/><path d="M30 6.6c14.4 0 24.4 9.600 24.400 23.200S44.400 53 30 53 5.600 43.400 5.600 29.800 15.600 6.600 30 6.600Z"/><ellipse cx="30" cy="38" rx="10.200" ry="8.200"/><ellipse cx="30" cy="34.800" rx="3.600" ry="2.300" fill="currentColor" stroke="none"/><circle cx="19.500" cy="26" r="1.900" fill="currentColor" stroke="none"/><circle cx="40.500" cy="26" r="1.900" fill="currentColor" stroke="none"/></svg><span><b>Bentley<i class="m"> Kids</i></b><small><i class="m">Catálogo&nbsp;</i>Mayorista</small></span></button>
   <button class="cartbtn" id="opencart" aria-label="Abrir mi carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 4h2.600l2.300 10.600a1.500 1.500 0 0 0 1.500 1.200h8.200a1.500 1.500 0 0 0 1.500-1.100L20.600 8H6" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.600" cy="19.300" r="1.400" fill="none" stroke="currentColor" stroke-width="1.400"/><circle cx="16.800" cy="19.300" r="1.400" fill="none" stroke="currentColor" stroke-width="1.400"/></svg><span class="badge" id="ccount">0</span><span class="ctm" id="ctimer"></span></button>
+  <div class="pf"><picture><source media="(min-width:900px)" srcset="img/portada/familia-1600.webp"><img src="img/portada/familia-1000.webp" alt="Mamá, niño y niña con prendas Bentley Kids" fetchpriority="high"></picture></div>
+  <div class="pc"><h2>Moda al por mayor<br>para <b>toda la familia</b></h2><div class="osl"><svg viewBox="0 0 60 56" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M14.2 17.5A8.3 8.3 0 1 1 22.6 7.2M37.4 7.2a8.3 8.3 0 1 1 8.4 10.3"/><path d="M30 6.6c14.4 0 24.4 9.600 24.400 23.200S44.400 53 30 53 5.600 43.400 5.600 29.800 15.600 6.600 30 6.600Z"/><ellipse cx="30" cy="38" rx="10.200" ry="8.200"/><ellipse cx="30" cy="34.800" rx="3.600" ry="2.300" fill="currentColor" stroke="none"/><circle cx="19.500" cy="26" r="1.900" fill="currentColor" stroke="none"/><circle cx="40.500" cy="26" r="1.900" fill="currentColor" stroke="none"/></svg></div></div>
+  <div class="gtabs" role="group" aria-label="Elige el catálogo"><button id="t-nino" aria-pressed="true" aria-label="Catálogo Niños"><svg viewBox="0 0 60 56" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M14.2 17.5A8.3 8.3 0 1 1 22.6 7.2M37.4 7.2a8.3 8.3 0 1 1 8.4 10.3"/><path d="M30 6.6c14.4 0 24.4 9.600 24.400 23.200S44.400 53 30 53 5.600 43.400 5.600 29.800 15.600 6.600 30 6.600Z"/><ellipse cx="30" cy="38" rx="10.200" ry="8.200"/><ellipse cx="30" cy="34.800" rx="3.600" ry="2.300" fill="currentColor" stroke="none"/><circle cx="19.500" cy="26" r="1.900" fill="currentColor" stroke="none"/><circle cx="40.500" cy="26" r="1.900" fill="currentColor" stroke="none"/></svg><span><i class="m">Catálogo </i>Niño<i class="m">s</i><i class="f">→</i></span></button><button id="t-nina" aria-pressed="false" aria-label="Catálogo Niñas"><svg viewBox="0 0 60 56" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M25 18.500C18 9 8 6.500 5.500 10.500c-2 4-1 13 1.500 17 2.500 3.500 12 1 18-4.500M35 18.500C42 9 52 6.500 54.500 10.500c2 4 1 13-1.500 17-2.500 3.500-12 1-18-4.500"/><rect x="24.500" y="15.500" width="11" height="11" rx="4"/><path d="M25.500 26 15 46l7.500-1.500L26 51l5-20M34.500 26 45 46l-7.500-1.500L34 51l-5-20M12 14.500c4 .5 8 2.500 11 5M48 14.500c-4 .5-8 2.500-11 5"/></svg><span><i class="m">Catálogo </i>Niña<i class="m">s</i><i class="f">→</i></span></button></div>
   <nav class="filtros" id="filtros" aria-label="Categorías"></nav>
-</header>
+</header></div>
 
 <section class="intro pad">
-  <h1 id="covtitle">Catálogo Niños</h1>
+  <h1 id="covtitle" class="oc">Catálogo Niños</h1>
   <p>Precios mayoristas con IVA incluido. Lo que agregas queda apartado para ti 15 minutos.</p>
   <p class="n" id="f1"></p>
 </section>
@@ -374,7 +382,7 @@ const showing=()=>lines().length?cart:(enviado||{});
 function renderCart(){
   const src=showing();const sent=!lines().length&&!!enviado;
   const L=lines(src);const u=L.reduce((a,l)=>a+l.q,0);const v=L.reduce((a,l)=>a+l.q*precioDe(l.p),0);
-  $('ccount').textContent=lines().reduce((a,l)=>a+l.q,0);if($('pcount'))$('pcount').textContent=$('ccount').textContent;$('tunits').textContent=u+(u===1?' prenda':' prendas');$('tvalue').textContent=fmt(v);
+  $('ccount').textContent=lines().reduce((a,l)=>a+l.q,0);$('tunits').textContent=u+(u===1?' prenda':' prendas');$('tvalue').textContent=fmt(v);
   $('lines').innerHTML=L.length?grupos(L).map(g=>`<div class="gp"><img src="${esc(foto(g.p))}" width="72" height="96" alt=""><div class="gb"><b>${esc(g.p.nombre)}</b><small>${esc(g.p.color)}</small>
     ${g.items.map(l=>`<div class="gr"><span class="gt">Talla ${esc(tl(l.t))}</span>${sent?`<span class="gq">${l.q} und</span>`:`<div class="step lnq"><button data-q="-" data-k="${esc(l.k)}" aria-label="Una menos">−</button><span>${l.q}</span><button data-q="+" data-k="${esc(l.k)}" aria-label="Una más" ${libre(l.p,l.t)<=0?'disabled':''}>+</button></div>`}<b class="gv">${fmt(l.q*precioDe(l.p))}</b></div>`).join('')}</div></div>`).join(''):'<p class="note vacio">Tu carrito está vacío.</p>';
   $('wa').href='https://wa.me/'+(asesor?asesor.tel:'')+'?text='+encodeURIComponent(orderText(src));
@@ -454,7 +462,7 @@ function ajustar(k,q){
 async function vaciar(){if(busy)return;busy=true;const L=lines();cart={};renderCart();await Promise.all(L.map(l=>rpc('catalogo_ajustar',{p_sesion:ses,p_sku:l.p.sku,p_talla:Number(l.t),p_cantidad:0,p_origen:pub})));busy=false;toast('Vaciamos tu carrito y liberamos las prendas.');await sync()}
 async function confirmar(){if(!lines().length)return;enviado={...cart};ls.set('bk-enviado',enviado);const r=await rpc('catalogo_confirmar',{p_sesion:ses,p_origen:pub});await sync()}
 function abrir(){$('drawer').hidden=false;document.body.style.overflow='hidden';renderCart();$('back').focus();if(lines().length)rpc('catalogo_enviando',{p_sesion:ses,p_origen:pub})}
-function cerrar(){$('drawer').hidden=true;document.body.style.overflow='';tick();($('pcart')&&document.body.classList.contains('conport')?$('pcart'):$('opencart')).focus()}
+function cerrar(){$('drawer').hidden=true;document.body.style.overflow='';tick();$('opencart').focus({preventScroll:true})}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,a');if(!b)return;
   if(b.dataset.a){const p=byId[b.dataset.p],t=b.dataset.t;const left=libre(p,t);pick[p.id]=pick[p.id]||{};let q=pick[p.id][t]||0;q=b.dataset.a==='+'?Math.min(left,q+1):Math.max(0,q-1);pick[p.id][t]=q;refrescar(G[p.h])}
@@ -464,9 +472,8 @@ document.addEventListener('click',e=>{
   else if(b.dataset.q){const k=b.dataset.k;ajustar(k,Math.max(0,(cart[k]||0)+(b.dataset.q==='+'?1:-1)))}
   else if(b.dataset.rm){ajustar(b.dataset.rm,0)}
   else if(b.id==='vaciar'){vaciar()}
-  else if(b.id==='t-nino'||b.id==='t-nina'){g=b.id.slice(2);ls.set('bk-g',g);render();scrollTo({top:0,behavior:'instant'});marcar()}
-  else if(b.id==='p-nino'||b.id==='p-nina'){g=b.id.slice(2);ls.set('bk-g',g);render();const c=$('portada');scrollTo({top:c.offsetHeight,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
-  else if(b.id==='pcart'||b.id==='opencart'||b.id==='barbtn'||b.id==='toastver'){abrir()}
+  else if(b.id==='t-nino'||b.id==='t-nina'){g=b.id.slice(2);ls.set('bk-g',g);render();alCatalogo()}
+  else if(b.id==='opencart'||b.id==='barbtn'||b.id==='toastver'){abrir()}
   else if(b.id==='back'){cerrar()}
   else if(b.id==='home'){location.reload()}
   else if(b.dataset.ir){irA(b.dataset.ir)}
@@ -555,33 +562,42 @@ function secciones(L){
   const F=$('filtros'),chips=gr.map(x=>`<button data-ir="${x.k}">${esc(x.t)}</button>`).join('');
   if(F.dataset.h!==chips){F.dataset.h=chips;F.innerHTML=chips;F.scrollLeft=0}
   for(const x of gr)pintar($('g-'+x.k),x.l);
-  medir();marcar();
+  medir();marcar();entrarDirecto();
 }
 // Filtro activo: se ilumina la categoría que se está viendo y el filtro se acomoda solo a la vista
 let yendo=0;
-// La portada se retira sola cuando ya quedó arriba y la pantalla está quieta (así no se siente ningún salto)
-{const c=$('portada');if(c){let q;const mirar=()=>{clearTimeout(q);const h=c.offsetHeight,v=document.body.classList.contains('conport');
-  if(v!==(scrollY<h-2))document.body.classList.toggle('conport',scrollY<h-2);
-  q=setTimeout(()=>{const h=c.offsetHeight;if(!c.isConnected||scrollY<h-2||!$('drawer').hidden)return;const y=scrollY;removeEventListener('scroll',mirar);c.remove();document.body.classList.remove('conport');scrollTo({top:Math.max(0,y-h),behavior:'instant'})},160)};
-  addEventListener('scroll',mirar,{passive:true})}}
+// La portada y el encabezado son el mismo bloque: cuando la portada termina de subir, se encoge y queda fijo
+const cab=$('cab'),altoFijo=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hc'));
+let altoPortada=0;
+function acomodar(){const f=scrollY>=altoPortada-altoFijo()-1;if(f!==cab.classList.contains('fijo')){cab.classList.toggle('fijo',f);const b=$('filtros').querySelector('[aria-current=true]');if(b)$('filtros').scrollLeft=b.offsetLeft-$('filtros').offsetLeft-16}}
+function medirPortada(){const antes=altoPortada,f=cab.classList.contains('fijo');cab.classList.remove('fijo');altoPortada=cab.offsetHeight;cab.classList.toggle('fijo',f);
+  document.documentElement.style.setProperty('--ht',altoPortada+'px');if(f&&antes&&antes!==altoPortada)scrollBy({top:altoPortada-antes,behavior:'instant'});acomodar()}
+function alCatalogo(){const y=altoPortada-altoFijo(),f=cab.classList.contains('fijo');yendo=Date.now()+(f?0:900);
+  scrollTo({top:y,behavior:f||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});marcar()}
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+medirPortada();{let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;medirPortada()}})}
+addEventListener('scroll',acomodar,{passive:true});
+let directo=/[?&]g=/.test(location.search);   // enlaces con &g= entran de una al catálogo
+function entrarDirecto(){if(directo&&document.querySelector('.card')){directo=false;scrollTo({top:altoPortada-altoFijo(),behavior:'instant'})}}
+entrarDirecto();
 function activar(k){
   const F=$('filtros');for(const b of F.children){const on=b.dataset.ir===k;if(on===(b.getAttribute('aria-current')==='true'))continue;b.setAttribute('aria-current',on);
     if(on)F.scrollTo({left:b.offsetLeft-F.offsetLeft-(F.clientWidth-b.offsetWidth)/2,behavior:'smooth'})}
 }
 function marcar(){
   if(Date.now()<yendo)return;
-  const lim=(document.querySelector('header').offsetHeight||150)+90;let k=null;
+  const lim=altoFijo()+90;let k=null;
   for(const s of document.querySelectorAll('.sec')){if(s.getBoundingClientRect().top<=lim)k=s.id.slice(2);else break}
   activar(k||document.querySelector('.sec')?.id.slice(2));
 }
 {let pend=false;addEventListener('scroll',()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;marcar()})},{passive:true})}
 function irA(k){
   const s=$('s-'+k);if(!s)return;yendo=Date.now()+700;activar(k);
-  const y=()=>s.getBoundingClientRect().top+scrollY-document.querySelector('header').offsetHeight+6;
+  const y=()=>s.getBoundingClientRect().top+scrollY-altoFijo()+6;
   scrollTo({top:y(),behavior:'instant'});requestAnimationFrame(()=>scrollTo({top:y(),behavior:'instant'}));
 }
 // alto real del encabezado y de las tarjetas
-function medir(){const r=document.documentElement.style;r.setProperty('--hh',document.querySelector('header').offsetHeight+'px');const c=document.querySelector('.card');if(c)r.setProperty('--ch',Math.round(c.offsetWidth*1.62)+'px')}
+function medir(){const r=document.documentElement.style;const c=document.querySelector('.card');if(c)r.setProperty('--ch',Math.round(c.offsetWidth*1.62)+'px')}
 addEventListener('resize',medir);
 $('filtros').addEventListener('wheel',e=>{const F=$('filtros');if(F.scrollWidth>F.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();F.scrollLeft+=e.deltaY}},{passive:false});
 sbListo.then(()=>{

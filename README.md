@@ -34,5 +34,5 @@ Cada día `.github/workflows/recortes.yml` ejecuta `tools/recortar.py`: quita el
 - `data/panel.json`: qué imágenes ya están listas. Mientras una foto nueva no esté armada, se muestra la de Shopify.
 - `tools/panel-fijo.json`: correcciones a mano (usar otra foto, usar solo un pedazo). `data/encuadre.json` y `tools/encuadre-fijo.json`: medidas de cada foto.
 - Automático: cada 5 minutos la función `catalogo-encuadre` de Supabase revisa si hay fotos nuevas y arranca `.github/workflows/encuadre.yml`, que las arma y publica.
-- Portada (`#portada`, foto en `img/portada/`): se ve al entrar y se retira al bajar o al escoger Niño o Niña. Con `&g=nino` o `&g=nina` en el enlace se entra directo al catálogo. El botón Dama está pendiente.
+- La portada y el encabezado son el mismo bloque (`#cab`): un solo logo, un solo carrito y un solo par de botones. Al entrar ocupa la pantalla (foto en `img/portada/`); al subir se encoge y queda fijo con Niños, Niñas y los filtros. Con `&g=nino` o `&g=nina` se entra directo al catálogo. El botón Dama está pendiente.
 - Al aprobarlo: `nuevo.html` pasa a ser `index.html` y se apaga `recortes.yml`.
