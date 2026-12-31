@@ -16,10 +16,19 @@ Deno.serve(async () => {
       for (const f of data || []) if (f.foto) fotos.add(clave(f.foto));
       if (!data || data.length < 1000) break;
     }
+    // Shopify cambia ?v= cuando reemplazan una foto conservando el nombre: esa también se vuelve a armar
+    const version = new Map<string, string>();
+    for (let p = 1; p <= 8; p++) {
+      const t = await fetch(`https://kidsbentley.com/products.json?limit=250&page=${p}`, { signal: AbortSignal.timeout(25000) });
+      if (!t.ok) break;
+      const l = (await t.json()).products ?? [];
+      for (const x of l) for (const i of x.images ?? []) version.set(clave(i.src), i.src.split("?v=")[1]?.split("&")[0] ?? "");
+      if (l.length < 250) break;
+    }
     const r = await fetch(`https://raw.githubusercontent.com/${REPO}/main/data/panel.json`, { signal: AbortSignal.timeout(15000) });
     if (!r.ok) throw new Error("no se pudo leer panel.json");
     const medidas = await r.json();
-    const faltan = [...fotos].filter((k) => !(k in medidas)).length;
+    const faltan = [...fotos].filter((k) => !(k in medidas) || (medidas[k].length > 3 && version.get(k) && medidas[k][3] !== version.get(k))).length;
     if (!faltan) return json({ ok: true, faltan: 0 });
 
     const token = (Deno.env.get("GITHUB_TOKEN_CATALOGO") ?? "").trim();

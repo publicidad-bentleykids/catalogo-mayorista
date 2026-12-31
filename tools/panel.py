@@ -62,11 +62,49 @@ def tonos(im, ses):
     return cv2.GaussianBlur(h.reshape(8, -1), (3, 1), 0) / max(1, h.sum())
 
 
+PRENDAS = ("abrigo", "blazer", "blusa", "buzo", "camibus", "camis", "chaleco", "chaqueta", "conjunto", "falda", "pantal", "vestido", "jean", "hoodie", "short", "pijama", "gorr")
+
+
+def tienda():
+    out = []
+    for pg in range(1, 9):
+        j = json.load(urllib.request.urlopen(f"https://kidsbentley.com/products.json?limit=250&page={pg}", timeout=60))["products"]
+        out += j
+        if len(j) < 250:
+            break
+    return out
+
+
+def producto(url, prods):
+    k = enc.clave(url)
+    return next((p for p in prods if any(enc.clave(i["src"]) == k for i in p["images"])), None)
+
+
+def es_objeto(p):
+    """Peluches, bolsos, bicicletas...: lo que se vende es el objeto, no lo que lleva puesto el niño."""
+    if not p:
+        return False
+    t = (p.get("product_type", "") + " " + p["title"]).lower()
+    return not any(x in t for x in PRENDAS)
+
+
+def version(url):
+    """Shopify cambia ?v= cuando reemplazan una foto conservando el nombre."""
+    return url.split("?v=")[1].split("&")[0] if "?v=" in url else ""
+
+
+def un_nino(im, c):
+    """Foto con varios niños: se queda con el de la cara más grande, cortando en la mitad entre las caras."""
+    c = sorted(c, key=lambda x: x[0]); g = max(range(len(c)), key=lambda i: c[i][3] - c[i][2]); m = [(x[0] + x[1]) / 2 for x in c]
+    x0 = (m[g - 1] + m[g]) / 2 if g else 0
+    x1 = (m[g] + m[g + 1]) / 2 if g < len(c) - 1 else 1
+    return im.crop((int(x0 * im.width), 0, int(x1 * im.width), im.height))
+
+
 def mejor_foto(url, prods, ses):
     """Si en la foto del color no se ve la cara, devuelve otra del mismo producto y color donde sí se vea UN niño."""
     import numpy as np
-    k = enc.clave(url)
-    p = next((p for p in prods if any(enc.clave(i["src"]) == k for i in p["images"])), None)
+    k, p = enc.clave(url), producto(url, prods)
     if not p:
         return None
     pos = next(n for n, i in enumerate(p["images"]) if enc.clave(i["src"]) == k)
@@ -81,7 +119,7 @@ def mejor_foto(url, prods, ses):
         if s > mejor[0]:
             mejor = (s, i["src"])
     print("   parecido", round(mejor[0], 2), enc.clave(mejor[1] or "ninguna"), file=sys.stderr)
-    return mejor[1] if mejor[0] >= .30 else None
+    return mejor[1] if mejor[0] >= .60 else None      # si hay duda del color, se queda la foto propia del color
 
 
 # ---------- armado ----------
@@ -126,7 +164,7 @@ def armar(im, e, k, tope=False, sin_ia=False, centro=False):
         cab = min(33, max(CABEZA, ALTO - 58 / r))
     alto = ALTO + .5 - cab if corte else min(49 / r, 139 - cab)
     if centro:                 # prenda sola o de cuerpo corto: más grande y a media altura
-        alto = min(56 / r, 100); cab = (ALTO - alto) * .45
+        alto = min(56 / r, 118); cab = (ALTO - alto) * .45
     elif tope and not corte:
         alto = min(56 / r, 139)
     if not corte and not tope and not centro and alto < 88:   # sentado o de cuerpo corto: baja un poco para no dejar vacío
@@ -213,37 +251,38 @@ def main():
     med = json.load(open(MED)) if os.path.exists(MED) else {}
     fijo = json.load(open(FIJO)) if os.path.exists(FIJO) else {}
     mfijo = json.load(open(os.path.join(RAIZ, "tools", "encuadre-fijo.json")))
-    F = enc.fotos()
-    falta = sorted(k for k in F if o.todo or k not in ya or ya[k][0] != VER)
+    prods = tienda()
+    ver = {enc.clave(i["src"]): version(i["src"]) for p in prods for i in p["images"]}
+    F = {k: u.split("?")[0] + (f"?v={ver[k]}" if ver.get(k) else "") for k, u in enc.fotos().items()}
+    falta = sorted(k for k in F if o.todo or k not in ya or ya[k][0] != VER or (len(ya[k]) > 3 and version(F[k]) and ya[k][3] != version(F[k])))
     if o.solo:
         falta = [k for k in json.load(open(o.solo)) if k in F] if o.solo.endswith(".json") else [k for k in sorted(F) if any(s in k for s in o.solo.split(","))]
     if o.pendientes:
         return print(len(falta))
     i, n = map(int, o.parte.split("/")); falta = falta[i::n][: o.max or None]
-    nuevos, nmed, ses, prods = {}, {}, None, None
+    nuevos, nmed, ses = {}, {}, None
     d = os.path.join(RAIZ, "img", "panel"); os.makedirs(d, exist_ok=True)
     for k in falta:
         try:
-            fx = fijo.get(k, {}); url = fx.get("foto", F[k]); im = bajar(url)
-            c = caras(im)
-            if not fx and len(c) != 1:
+            fx = fijo.get(k, {})
+            if fx.get("v", version(F[k])) != version(F[k]):
+                fx = {}                      # reemplazaron la foto en Shopify: la corrección a mano era de la anterior
+            nueva = k in ya and len(ya[k]) > 3 and ya[k][3] != version(F[k])     # misma foto por nombre, pero distinta: se mide otra vez
+            objeto = es_objeto(producto(F[k], prods)); url = fx.get("foto", F[k]); im = bajar(url)
+            c = caras(im); recorte = False
+            if not fx and not objeto and len(c) != 1:
                 if ses is None:
                     from rembg import new_session
                     ses = new_session("isnet-general-use")
-                if prods is None:
-                    prods = []
-                    for pg in range(1, 9):
-                        j = json.load(urllib.request.urlopen(f"https://kidsbentley.com/products.json?limit=250&page={pg}", timeout=60))["products"]
-                        prods += j
-                        if len(j) < 250:
-                            break
                 otra = mejor_foto(url, prods, ses)
                 if otra:
                     url = otra; im = bajar(url); c = caras(im)
+                elif len(c) > 1:
+                    im = un_nino(im, c); c = caras(im); recorte = True
             if "caja" in fx:
                 q = fx["caja"]; im = im.crop((int(q[0] * im.width), int(q[1] * im.height), int(q[2] * im.width), int(q[3] * im.height))); c = caras(im)
-            igual = url == F[k] and "caja" not in fx
-            e = fx.get("medida") or (mfijo.get(k) if igual else None) or (med[k][:5] if igual and k in med else None)
+            igual = url == F[k] and "caja" not in fx and not recorte
+            e = fx.get("medida") or (mfijo.get(k) if igual and not nueva else None) or (med[k][:5] if igual and k in med and not nueva else None)
             if not e:
                 if ses is None:
                     from rembg import new_session
@@ -251,15 +290,17 @@ def main():
                 e = enc.medir(im.resize((480, round(im.height * 480 / im.width))), ses) or [round(1000 * im.width / im.height), 200, 800, 50, 950]
             if igual:
                 nmed[k] = list(e[:5])
+            if objeto and c:                 # un niño sostiene el objeto: se muestra la foto completa para que el objeto nunca quede por fuera
+                e = [round(1000 * im.width / im.height), 0, 1000, 0, 1000]
             e = list(e[:5]) + [enc.fondo_liso(im)]
             persona = c or fx.get("persona") or e[3] > 25
-            p = armar(im, e, k, tope=fx.get("tope") or not c and ( (e[3] <= 6 and e[4] < 985)), centro=bool(fx.get("centro")) or (not c and e[3] > 6 and e[4] < 985))
+            p = armar(im, e, k, tope=fx.get("tope") or not c and ( (e[3] <= 6 and e[4] < 985)), centro=bool(fx.get("centro")) or objeto or (not c and e[3] > 6 and e[4] < 985))
             p.save(os.path.join(d, k + ".webp"), quality=80, method=6)
-            nuevos[k] = [VER, hashlib.md5(p.tobytes()).hexdigest()[:6], len(c)]
+            nuevos[k] = [VER, hashlib.md5(p.tobytes()).hexdigest()[:6], len(c), version(F[k])]
             print("ok", k, e, "caras", len(c), "" if igual else "otra foto", flush=True)
         except Exception as x:
             print("no se pudo:", k, repr(x)[:160], file=sys.stderr)
-            nuevos[k] = ["x", "", 0]      # queda anotada (se muestra la de Shopify) y se reintenta en la próxima corrida
+            nuevos[k] = ["x", "", 0, version(F[k])]      # queda anotada (se muestra la de Shopify) y se reintenta en la próxima corrida
     if o.salida:
         json.dump([nuevos, nmed], open(o.salida, "w"))
     else:
